@@ -40,10 +40,14 @@ class UserPolicy
 
     /**
      * Determine whether the user can delete the model.
-     * Administrators cannot delete themselves to avoid locking themselves out.
+     * Administrators cannot delete themselves (lockout) nor users who created
+     * catalog entries, because those foreign keys restrict deletion.
      */
     public function delete(User $user, User $record): bool
     {
-        return $user->isAdmin() && ! $user->is($record);
+        return $user->isAdmin()
+            && ! $user->is($record)
+            && $record->createdUniversities()->doesntExist()
+            && $record->createdCareers()->doesntExist();
     }
 }

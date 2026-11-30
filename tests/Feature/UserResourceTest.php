@@ -4,6 +4,7 @@ use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\UserResource;
+use App\Models\University;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -153,4 +154,55 @@ test('bulk deletion cannot remove the active admin', function () {
 
     $this->assertDatabaseHas(User::class, ['id' => $admin->id]);
     $this->assertDatabaseMissing(User::class, ['id' => $other->id]);
+});
+
+test('the selected role persists when creating a user', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(CreateUser::class)
+        ->fillForm([
+            'name' => 'Nuevo Admin',
+            'email' => 'nuevo-admin@example.com',
+            'password' => 'password123',
+            'role' => 'admin',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $this->assertDatabaseHas(User::class, [
+        'email' => 'nuevo-admin@example.com',
+        'role' => 'admin',
+    ]);
+});
+
+test('admins can change the role of another user', function () {
+    $admin = User::factory()->admin()->create();
+    $student = User::factory()->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(EditUser::class, ['record' => $student->id])
+        ->fillForm(['role' => 'admin'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($student->refresh()->role)->toBe('admin');
+});
+
+test('users who created catalog entries cannot be deleted', function () {
+    $admin = User::factory()->admin()->create();
+    $creator = User::factory()->create();
+    University::factory()->create(['created_by' => $creator->id]);
+
+    expect($admin->can('delete', $creator))->toBeFalse();
+
+    $this->actingAs($admin);
+
+    Livewire::test(ListUsers::class)
+        ->assertTableActionHidden(DeleteAction::class, $creator)
+        ->callTableBulkAction(DeleteBulkAction::class, [$creator->id]);
+
+    $this->assertDatabaseHas(User::class, ['id' => $creator->id]);
 });

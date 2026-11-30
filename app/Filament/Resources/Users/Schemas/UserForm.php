@@ -46,6 +46,7 @@ class UserForm
                         'admin' => 'Administrador',
                         'student' => 'Estudiante',
                     ])
+                    ->in(['admin', 'student'])
                     ->required()
                     ->default('student')
                     ->disabled(fn (?Model $record): bool => $record !== null && $record->is(Filament::auth()->user())),

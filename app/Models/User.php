@@ -33,7 +33,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'last_name', 'email', 'national_id', 'password', 'bio', 'avatar', 'sex'])]
+#[Fillable(['name', 'last_name', 'email', 'national_id', 'password', 'bio', 'avatar', 'sex', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -94,6 +94,22 @@ class User extends Authenticatable implements FilamentUser
     public function schedules(): HasMany
     {
         return $this->hasMany(Schedule::class);
+    }
+
+    /**
+     * @return HasMany<University, $this>
+     */
+    public function createdUniversities(): HasMany
+    {
+        return $this->hasMany(University::class, 'created_by');
+    }
+
+    /**
+     * @return HasMany<Career, $this>
+     */
+    public function createdCareers(): HasMany
+    {
+        return $this->hasMany(Career::class, 'created_by');
     }
 
     public function isAdmin(): bool
