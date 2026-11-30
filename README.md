@@ -199,7 +199,7 @@ El calendario de tareas y actividades se implementa con **FullCalendar.js**, int
 
 ### Características del calendario
 
-- Página «Calendario» (`/admin/activity-calendar`, grupo «Académico») con el widget `ActivityCalendarWidget`.
+- Pestaña «Calendario» (activa por defecto) dentro de la sección «Actividades», junto a la pestaña «Actividades agregadas» (tabla con editar/eliminar); el botón de crear está visible en ambas. El widget es `ActivityCalendarWidget`.
 - Vista mensual, semanal y diaria; tramos de 15 minutos en las vistas de tiempo; locale español.
 - Eventos propios del rango visible, fechados por su fecha límite (`due_at`).
 - Filtrar por materia, tipo de actividad y estado de entrega (entregada/pendiente/vencida).
@@ -462,7 +462,7 @@ El estado de entrega no se almacena; se calcula a partir de las fechas:
 - En un mismo día no puede haber dos rangos iguales ni ningún inicio o fin que caiga dentro de otro rango. Los rangos adyacentes (fin = inicio del siguiente) sí se permiten.
 - Un mismo usuario no puede tener rangos solapados el mismo día dentro del mismo período, aunque sean de materias distintas.
 - La modalidad de un día (`class_days.modality`) es **obligatoria** (presencial u online); en materias híbridas puede alternar entre días.
-- La sección «Horarios» del panel tiene **dos pestañas**: «Cuadro de horario» (activa por defecto) y «Bloques agregados» (tabla con editar/eliminar); el botón de crear bloque está visible en ambas. El cuadro muestra la **matriz semanal** del período seleccionado (por defecto el activo): días en columnas de igual ancho y filas cada **15 minutos**, en un rango de horas **derivado automáticamente** desde el inicio más temprano hasta el fin más tardío de los bloques del período (redondeado a cuartos de hora y **más un intervalo de 15 minutos al final**); sin bloques, muestra un estado vacío. Celdas con bordes y bloques en columna flexible (materia a 1rem, modalidad a 12px). Se actualiza automáticamente cada 5 segundos.
+- La sección «Horarios» del panel tiene **dos pestañas**: «Cuadro de horario» (activa por defecto) y «Bloques agregados» (tabla con editar/eliminar); el botón de crear bloque está visible en ambas. El cuadro muestra la **matriz semanal** del período seleccionado (por defecto el activo): días en columnas de igual ancho y filas cada **15 minutos**, en un rango de horas **derivado automáticamente** desde el inicio más temprano hasta el fin más tardío de los bloques del período (redondeado a cuartos de hora y **más un intervalo de 15 minutos al final**); sin bloques, muestra un estado vacío. Celdas con bordes y bloques en columna flexible (materia a 1rem, modalidad a 12px) cuyo fondo de color abarca todos los intervalos que ocupa el bloque. Se actualiza automáticamente cada 5 segundos.
 
 ### Períodos
 
