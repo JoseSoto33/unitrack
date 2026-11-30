@@ -17,6 +17,7 @@ class UsersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->checkIfRecordIsSelectableUsing(fn (User $record): bool => ! $record->is(Filament::auth()->user()))
             ->columns([
                 TextColumn::make('name')
                     ->label('Nombre')
@@ -50,7 +51,8 @@ class UsersTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->authorizeIndividualRecords(),
                 ]),
             ]);
     }

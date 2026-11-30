@@ -6,6 +6,7 @@ use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 
@@ -139,4 +140,17 @@ test('admins can delete other users', function () {
         ->callAction(DeleteAction::class);
 
     $this->assertDatabaseMissing(User::class, ['id' => $user->id]);
+});
+
+test('bulk deletion cannot remove the active admin', function () {
+    $admin = User::factory()->admin()->create();
+    $other = User::factory()->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(ListUsers::class)
+        ->callTableBulkAction(DeleteBulkAction::class, [$admin->id, $other->id]);
+
+    $this->assertDatabaseHas(User::class, ['id' => $admin->id]);
+    $this->assertDatabaseMissing(User::class, ['id' => $other->id]);
 });
