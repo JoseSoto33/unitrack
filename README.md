@@ -81,6 +81,7 @@ La aplicación tiene dos tipos de usuario:
 - **Autenticación y perfil**
   - Registro e inicio de sesión con correo y contraseña.
   - Datos personales: nombre, apellido, cédula, biografía corta, foto de perfil y sexo (hombre, mujer).
+  - Implementado con componentes Livewire (`/register`, `/login`, `/profile`); la foto se guarda en el disco público (`avatars/`).
 - **Carreras universitarias**
   - Inscripción en una o varias carreras, de una o varias universidades.
   - Estado por carrera: en curso, graduado, retirado o pausado.
@@ -514,10 +515,12 @@ tests/
 | Ruta | Descripción | Acceso |
 |------|-------------|--------|
 | `/` | Página de bienvenida | Público |
-| `/login`, `/register` | Autenticación | Invitados |
-| `/dashboard` | Resumen académico del estudiante | Autenticado |
-| `/careers`, `/periods`, `/subjects`, `/activities`, `/schedules` | Gestión académica | Autenticado |
-| `/calendar` | Calendario de actividades | Autenticado |
+| `/login`, `/register` | Autenticación de estudiantes (Livewire) | Invitados |
+| `/profile` | Perfil del estudiante (datos personales y avatar) | Autenticado |
+| `/logout` (POST) | Cierre de sesión | Autenticado |
+| `/dashboard` | Resumen académico del estudiante (pendiente) | Autenticado |
+| `/careers`, `/periods`, `/subjects`, `/activities`, `/schedules` | Gestión académica del estudiante (pendiente) | Autenticado |
+| `/calendar` | Calendario de actividades (pendiente) | Autenticado |
 | `/admin` | Panel de administración Filament | Administrador |
 
 ---
