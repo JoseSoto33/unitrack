@@ -40,9 +40,9 @@ test('the create action is visible on both tabs', function () {
     $this->actingAs($admin);
 
     Livewire::test(ListSchedules::class)
-        ->assertSee('Crear')
+        ->assertSeeHtml('/admin/schedules/create', false)
         ->set('tab', 'list')
-        ->assertSee('Crear');
+        ->assertSeeHtml('/admin/schedules/create', false);
 });
 
 test('the list tab shows the blocks table', function () {

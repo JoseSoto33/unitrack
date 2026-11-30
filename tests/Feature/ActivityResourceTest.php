@@ -45,9 +45,9 @@ test('the create action is visible on both activities tabs', function () {
     $this->actingAs($admin);
 
     Livewire::test(ListActivities::class)
-        ->assertSee('Crear')
+        ->assertSeeHtml('/admin/activities/create', false)
         ->set('tab', 'list')
-        ->assertSee('Crear');
+        ->assertSeeHtml('/admin/activities/create', false);
 });
 
 test('students cannot access activities in the panel', function () {
