@@ -104,8 +104,11 @@ La aplicación tiene dos tipos de usuario:
 - Gestión de universidades.
 - Gestión del catálogo de carreras universitarias.
 - Gestión de materias, actividades y horarios (con las restricciones de propiedad descritas en [Roles y permisos](#roles-y-permisos)).
-- Cuadro de horario semanal propio (matriz de días × horas en tramos de 30 minutos, con modalidad por bloque y actualización automática).
-- Calendario de actividades propias (pendiente de implementación).
+- Cuadro de horario semanal propio dentro de «Horarios» (matriz de días × horas en tramos de 15 minutos con rango derivado de los bloques, fondo de color cubriendo todo el bloque y actualización automática).
+- Calendario de actividades propias dentro de «Actividades» (vistas mes/semana/día, filtros por materia/tipo/estado y modal de detalle).
+- Dashboard con tarjetas de estadísticas propias (materias, pendientes, vencidas), gráfico de actividades por mes, donut de estado de entrega, tabla de actividades recientes y tarjeta de perfil con promedio general.
+- Tema del panel en paleta lime/stone (colores de la referencia visual), modo claro por defecto y botón en la barra superior para alternar claro/oscuro (preferencia persistente por navegador).
+- Tras crear o editar un registro, la aplicación vuelve al listado (a la pestaña de tabla en horarios y actividades); «crear y crear otro» permanece en el formulario.
 
 ---
 

@@ -10,6 +10,11 @@ class CreateUniversity extends CreateRecord
 {
     protected static string $resource = UniversityResource::class;
 
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index');
+    }
+
     /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
