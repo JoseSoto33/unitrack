@@ -138,7 +138,7 @@ test('the grid uses equal width bordered columns and the required cell typograph
     Livewire::test(ScheduleGrid::class)
         ->assertSeeHtml('table-fixed', false)
         ->assertSeeHtml('border border-gray-200', false)
-        ->assertSeeHtml('flex flex-col', false)
+        ->assertSeeHtml('flex h-full flex-col', false)
         ->assertSeeHtml('text-base', false)
         ->assertSeeHtml('text-[12px]', false);
 });

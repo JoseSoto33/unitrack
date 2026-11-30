@@ -39,7 +39,7 @@
                                     {{-- celda cubierta por el rowspan de un bloque anterior --}}
                                 @elseif (is_array($cell))
                                     <td wire:key="cell-{{ $day }}-{{ $slot }}" rowspan="{{ $cell['span'] }}" class="border border-gray-200 px-1 py-1 align-top dark:border-white/10">
-                                        <div class="flex flex-col gap-0.5 rounded-lg bg-amber-50 p-2 dark:bg-amber-500/10">
+                                        <div class="flex h-full flex-col gap-0.5 rounded-lg bg-amber-50 p-2 dark:bg-amber-500/10">
                                             <span class="text-base font-semibold text-gray-900 dark:text-gray-100">{{ $cell['subject'] }}</span>
                                             <span class="text-[12px] text-gray-500 dark:text-gray-400">{{ $cell['from'] }}–{{ $cell['to'] }}</span>
                                             <span class="text-[12px] font-medium text-amber-700 dark:text-amber-300">{{ $cell['modality'] }}</span>

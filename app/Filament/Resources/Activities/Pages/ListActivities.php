@@ -10,6 +10,10 @@ class ListActivities extends ListRecords
 {
     protected static string $resource = ActivityResource::class;
 
+    protected string $view = 'filament.resources.activities.pages.list-activities';
+
+    public string $tab = 'calendar';
+
     protected function getHeaderActions(): array
     {
         return [
