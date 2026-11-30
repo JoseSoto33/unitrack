@@ -101,7 +101,7 @@ La aplicación tiene dos tipos de usuario:
 
 ### Usuario administrador
 
-- Gestión de usuarios.
+- Gestión de usuarios (recurso Filament solo-admin, con salvaguardas anti-bloqueo: no puede eliminarse ni quitarse su propio rol admin; tampoco pueden eliminarse usuarios que crearon universidades o carreras, por las claves foráneas `created_by`).
 - Gestión de universidades.
 - Gestión del catálogo de carreras universitarias.
 - Gestión de materias, actividades y horarios (con las restricciones de propiedad descritas en [Roles y permisos](#roles-y-permisos)).
