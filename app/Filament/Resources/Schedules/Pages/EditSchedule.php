@@ -10,6 +10,11 @@ class EditSchedule extends EditRecord
 {
     protected static string $resource = ScheduleResource::class;
 
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index', ['view' => 'list']);
+    }
+
     protected function getHeaderActions(): array
     {
         return [

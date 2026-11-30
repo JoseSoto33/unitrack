@@ -10,6 +10,11 @@ class CreateSchedule extends CreateRecord
 {
     protected static string $resource = ScheduleResource::class;
 
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index', ['view' => 'list']);
+    }
+
     /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
