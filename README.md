@@ -518,7 +518,7 @@ tests/
 | `/login`, `/register` | Autenticación de estudiantes (Livewire) | Invitados |
 | `/profile` | Perfil del estudiante (datos personales y avatar) | Autenticado |
 | `/logout` (POST) | Cierre de sesión | Autenticado |
-| `/dashboard` | Resumen académico del estudiante (pendiente) | Autenticado |
+| `/dashboard` | Resumen académico del estudiante (Livewire) | Autenticado |
 | `/careers`, `/periods`, `/subjects`, `/activities`, `/schedules` | Gestión académica del estudiante (pendiente) | Autenticado |
 | `/calendar` | Calendario de actividades (pendiente) | Autenticado |
 | `/admin` | Panel de administración Filament | Administrador |

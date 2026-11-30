@@ -13,6 +13,7 @@
             <a href="{{ route('home') }}" class="text-lg font-bold text-lime-700">UniTrack</a>
             <div class="flex items-center gap-4 text-sm">
                 @auth
+                    <a href="{{ route('dashboard') }}" class="font-medium text-gray-700 hover:text-lime-700">Dashboard</a>
                     <a href="{{ route('profile') }}" class="font-medium text-gray-700 hover:text-lime-700">Perfil</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
