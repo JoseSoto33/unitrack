@@ -15,22 +15,22 @@ function calendarMonthRange(): FetchInfo
     ], config('app.timezone'));
 }
 
-test('admins can view the calendar page', function () {
+test('admins can view the calendar tab on the activities page', function () {
     $admin = User::factory()->admin()->create();
 
-    $this->actingAs($admin)->get('/admin/activity-calendar')->assertOk();
+    $this->actingAs($admin)->get('/admin/activities')->assertOk();
 });
 
-test('students cannot view the calendar page', function () {
+test('students cannot view the activities page', function () {
     $student = User::factory()->create();
 
-    $this->actingAs($student)->get('/admin/activity-calendar')->assertForbidden();
+    $this->actingAs($student)->get('/admin/activities')->assertForbidden();
 });
 
 test('the calendar fetches only own activities inside the visible range', function () {
     $admin = User::factory()->admin()->create();
-    $own = Activity::factory()->for($admin)->create(['due_at' => now()->addDays(3)]);
-    $foreign = Activity::factory()->create(['due_at' => now()->addDays(3)]);
+    $own = Activity::factory()->for($admin)->create(['due_at' => now()->startOfMonth()->addDays(5)]);
+    $foreign = Activity::factory()->create(['due_at' => now()->startOfMonth()->addDays(6)]);
     $outOfRange = Activity::factory()->for($admin)->create(['due_at' => now()->addDays(40)]);
 
     $this->actingAs($admin);
@@ -47,15 +47,15 @@ test('the calendar filters by type and delivery status', function () {
     $admin = User::factory()->admin()->create();
     $exam = Activity::factory()->for($admin)->create([
         'type' => ActivityType::Exam,
-        'due_at' => now()->addDays(3),
+        'due_at' => now()->startOfMonth()->addDays(5),
     ]);
     $quiz = Activity::factory()->for($admin)->create([
         'type' => ActivityType::Quiz,
-        'due_at' => now()->addDays(3),
+        'due_at' => now()->startOfMonth()->addDays(6),
     ]);
     $delivered = Activity::factory()->for($admin)->delivered()->create([
         'type' => ActivityType::Exam,
-        'due_at' => now()->addDays(3),
+        'due_at' => now()->startOfMonth()->addDays(7),
     ]);
 
     $this->actingAs($admin);

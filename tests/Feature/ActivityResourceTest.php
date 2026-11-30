@@ -22,8 +22,32 @@ test('admins can list only their own activities', function () {
     $this->actingAs($admin);
 
     Livewire::test(ListActivities::class)
+        ->set('tab', 'list')
         ->assertCanSeeTableRecords($own)
         ->assertCanNotSeeTableRecords($foreign);
+});
+
+test('the activities page defaults to the calendar tab', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(ListActivities::class)
+        ->assertSet('tab', 'calendar')
+        ->assertSee('Calendario')
+        ->assertSee('Actividades agregadas')
+        ->assertSeeHtml('fi-fc', false);
+});
+
+test('the create action is visible on both activities tabs', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(ListActivities::class)
+        ->assertSeeHtml('/admin/activities/create', false)
+        ->set('tab', 'list')
+        ->assertSeeHtml('/admin/activities/create', false);
 });
 
 test('students cannot access activities in the panel', function () {
