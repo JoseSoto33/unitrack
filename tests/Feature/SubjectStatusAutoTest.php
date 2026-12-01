@@ -38,3 +38,11 @@ test('status stays manual without a final grade', function () {
 
     expect($subject->fresh()->status)->toBe(SubjectStatus::InProgress);
 });
+
+test('editing other fields keeps the derived status with a final grade', function () {
+    $subject = Subject::factory()->graded(15)->create();
+
+    $subject->update(['name' => 'Otro Nombre', 'status' => SubjectStatus::Failed]);
+
+    expect($subject->fresh()->status)->toBe(SubjectStatus::Passed);
+});

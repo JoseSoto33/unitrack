@@ -81,8 +81,8 @@ class StudentSubjects extends Component
             'status' => ['required', Rule::enum(SubjectStatus::class)],
         ]);
 
-        $validated['professor'] = $validated['professor'] ?: null;
-        $validated['final_grade'] = $validated['final_grade'] ?: null;
+        $validated['professor'] = $validated['professor'] !== '' ? $validated['professor'] : null;
+        $validated['final_grade'] = $validated['final_grade'] !== '' ? $validated['final_grade'] : null;
 
         if ($subject !== null) {
             $subject->update($validated);

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\SubjectModality;
+use App\Enums\SubjectStatus;
 use App\Livewire\StudentSubjects;
 use App\Models\Period;
 use App\Models\Subject;
@@ -143,6 +144,45 @@ test('recording the final grade sets the status automatically', function (string
     'passed' => ['passed', '15'],
     'failed' => ['failed', '8'],
 ]);
+
+test('a zero final grade is preserved and marks the subject failed', function () {
+    $student = User::factory()->create();
+    $period = Period::factory()->for($student)->create();
+
+    $this->actingAs($student);
+
+    Livewire::test(StudentSubjects::class)
+        ->set('period_id', (string) $period->id)
+        ->set('name', 'Cálculo')
+        ->set('credits', '4')
+        ->set('modality', SubjectModality::InPerson->value)
+        ->set('max_grade', '20')
+        ->set('min_passing_grade', '10')
+        ->set('final_grade', '0')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $subject = Subject::query()->where('period_id', $period->id)->firstOrFail();
+
+    expect((float) $subject->final_grade)->toBe(0.0)
+        ->and($subject->status)->toBe(SubjectStatus::Failed);
+});
+
+test('the status cannot be overridden manually when a final grade exists', function () {
+    $student = User::factory()->create();
+    $period = Period::factory()->for($student)->create();
+    $subject = Subject::factory()->for($period)->graded(15)->create();
+
+    $this->actingAs($student);
+
+    Livewire::test(StudentSubjects::class)
+        ->call('edit', $subject->id)
+        ->set('status', 'failed')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($subject->fresh()->status)->toBe(SubjectStatus::Passed);
+});
 
 test('students can update their own subject', function () {
     $student = User::factory()->create();

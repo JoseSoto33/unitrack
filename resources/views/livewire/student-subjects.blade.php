@@ -49,11 +49,14 @@
                 </div>
                 <div class="flex flex-col gap-1">
                     <label for="status" class="text-sm font-medium text-gray-700">Estado</label>
-                    <select id="status" wire:model="status" class="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30">
+                    <select id="status" wire:model="status" @disabled($this->final_grade !== '') class="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 disabled:bg-stone-100 disabled:text-gray-400">
                         @foreach (\App\Enums\SubjectStatus::cases() as $case)
                             <option value="{{ $case->value }}">{{ $case->getLabel() }}</option>
                         @endforeach
                     </select>
+                    @if ($this->final_grade !== '')
+                        <span class="text-[12px] text-gray-400">Con nota final, el estado se calcula automáticamente.</span>
+                    @endif
                     @error('status') <span class="text-[12px] text-red-600">{{ $message }}</span> @enderror
                 </div>
                 <div class="flex flex-col gap-1">
