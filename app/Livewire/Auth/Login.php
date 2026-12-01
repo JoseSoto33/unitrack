@@ -31,7 +31,7 @@ class Login extends Component
 
         session()->regenerate();
 
-        $this->redirect(route('profile'), navigate: true);
+        $this->redirect(route('dashboard'), navigate: true);
     }
 
     public function render(): View
