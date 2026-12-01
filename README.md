@@ -82,7 +82,7 @@ La aplicación tiene dos tipos de usuario:
   - Registro e inicio de sesión con correo y contraseña.
   - Datos personales: nombre, apellido, cédula, biografía corta, foto de perfil y sexo (hombre, mujer).
   - Implementado con componentes Livewire (`/register`, `/login`, `/profile`); la foto se guarda en el disco público (`avatars/`).
-  - Navegación con menú lateral izquierdo (Dashboard, Carreras, Períodos, Materias, Perfil; crecerá con cada slice de la app del estudiante).
+  - Navegación con menú lateral izquierdo (Dashboard, Carreras, Períodos, Materias, Actividades, Perfil; crecerá con cada slice de la app del estudiante).
 - **Carreras universitarias**
   - Inscripción en una o varias carreras, de una o varias universidades.
   - Estado por carrera: en curso, graduado, retirado o pausado.
@@ -523,7 +523,8 @@ tests/
 | `/careers` | Carreras del estudiante (inscripción, estado y fechas) | Autenticado |
 | `/periods` | Períodos académicos del estudiante (registro, edición y período actual) | Autenticado |
 | `/subjects` | Materias del estudiante (registro, notas y estado automático) | Autenticado |
-| `/activities`, `/schedules` | Gestión académica del estudiante (pendiente) | Autenticado |
+| `/activities` | Actividades del estudiante (registro, entregas, porcentajes y notas) | Autenticado |
+| `/schedules` | Gestión académica del estudiante (pendiente) | Autenticado |
 | `/calendar` | Calendario de actividades (pendiente) | Autenticado |
 | `/admin` | Panel de administración Filament | Administrador |
 
