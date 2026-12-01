@@ -45,7 +45,7 @@ test('login authenticates with valid credentials', function () {
         ->set('email', $user->email)
         ->set('password', 'password')
         ->call('login')
-        ->assertRedirect(route('profile'));
+        ->assertRedirect(route('dashboard'));
 
     expect(Auth::id())->toBe($user->id);
 });
