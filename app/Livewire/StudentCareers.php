@@ -89,7 +89,7 @@ class StudentCareers extends Component
         $validated = $this->validate([
             'status' => ['required', Rule::enum(CareerStatus::class)],
             'edit_started_at' => ['nullable', 'date'],
-            'edit_finished_at' => ['nullable', 'date'],
+            'edit_finished_at' => ['nullable', 'date', Rule::when($this->edit_started_at !== '', ['after_or_equal:edit_started_at'])],
         ]);
 
         Auth::user()->careers()->updateExistingPivot($this->editingCareerId, [

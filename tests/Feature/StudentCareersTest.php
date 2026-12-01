@@ -95,6 +95,45 @@ test('students can update the status and dates of their enrollment', function ()
     ]);
 });
 
+test('the finish date cannot be before the start date', function () {
+    $student = User::factory()->create();
+    $career = Career::factory()->create();
+    $student->careers()->attach($career->id);
+
+    $this->actingAs($student);
+
+    Livewire::test(StudentCareers::class)
+        ->call('edit', $career->id)
+        ->set('status', 'in_progress')
+        ->set('edit_started_at', '2026-06-01')
+        ->set('edit_finished_at', '2026-01-01')
+        ->call('update')
+        ->assertHasErrors(['edit_finished_at']);
+});
+
+test('a finish date without a start date is accepted', function () {
+    $student = User::factory()->create();
+    $career = Career::factory()->create();
+    $student->careers()->attach($career->id);
+
+    $this->actingAs($student);
+
+    Livewire::test(StudentCareers::class)
+        ->call('edit', $career->id)
+        ->set('status', 'graduated')
+        ->set('edit_started_at', '')
+        ->set('edit_finished_at', '2026-06-30')
+        ->call('update')
+        ->assertHasNoErrors();
+
+    $this->assertDatabaseHas('career_user', [
+        'user_id' => $student->id,
+        'career_id' => $career->id,
+        'started_at' => null,
+        'finished_at' => '2026-06-30',
+    ]);
+});
+
 test('students can withdraw from their enrollment', function () {
     $student = User::factory()->create();
     $career = Career::factory()->create();
