@@ -146,6 +146,44 @@ test('students can update their own period', function () {
     ]);
 });
 
+test('a period can be edited after withdrawing from its career', function () {
+    $student = User::factory()->create();
+    $career = Career::factory()->create();
+    $student->careers()->attach($career->id);
+    $period = Period::factory()->for($student)->for($career)->create(['number' => 1]);
+    $student->careers()->detach($career->id);
+
+    $this->actingAs($student);
+
+    Livewire::test(StudentPeriods::class)
+        ->call('edit', $period->id)
+        ->set('number', '2')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $this->assertDatabaseHas(Period::class, [
+        'id' => $period->id,
+        'career_id' => $career->id,
+        'number' => 2,
+    ]);
+});
+
+test('editing a period still rejects careers the student is not enrolled in', function () {
+    $student = User::factory()->create();
+    $career = Career::factory()->create();
+    $otherCareer = Career::factory()->create();
+    $student->careers()->attach($career->id);
+    $period = Period::factory()->for($student)->for($career)->create();
+
+    $this->actingAs($student);
+
+    Livewire::test(StudentPeriods::class)
+        ->call('edit', $period->id)
+        ->set('career_id', (string) $otherCareer->id)
+        ->call('save')
+        ->assertHasErrors(['career_id']);
+});
+
 test('students can delete their own period', function () {
     $student = User::factory()->create();
     $period = Period::factory()->for($student)->create();

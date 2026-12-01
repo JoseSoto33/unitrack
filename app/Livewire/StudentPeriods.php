@@ -44,18 +44,35 @@ class StudentPeriods extends Component
     #[Computed]
     public function enrolledCareers(): array
     {
-        return Auth::user()->careers()
-            ->with('university')
-            ->orderBy('title')
-            ->get()
+        $careers = Auth::user()->careers()->with('university')->orderBy('title')->get();
+
+        if ($this->editingPeriodId !== null) {
+            $period = Auth::user()->periods()->with('career.university')->findOrFail($this->editingPeriodId);
+
+            if (! $careers->contains('id', $period->career_id)) {
+                $careers->push($period->career);
+            }
+        }
+
+        return $careers
             ->mapWithKeys(fn ($career): array => [$career->id => $career->university->name.' — '.$career->title])
             ->all();
     }
 
     public function save(): void
     {
+        $period = $this->editingPeriodId !== null
+            ? Auth::user()->periods()->findOrFail($this->editingPeriodId)
+            : null;
+
+        $allowedCareers = Auth::user()->careers()->pluck('careers.id')->all();
+
+        if ($period !== null) {
+            $allowedCareers[] = $period->career_id;
+        }
+
         $validated = $this->validate([
-            'career_id' => ['required', Rule::exists('career_user', 'career_id')->where('user_id', Auth::id())],
+            'career_id' => ['required', Rule::in($allowedCareers)],
             'type' => ['required', Rule::enum(PeriodType::class)],
             'number' => ['required', 'integer', 'min:1'],
             'starts_on' => ['required', 'date'],
@@ -63,8 +80,8 @@ class StudentPeriods extends Component
             'is_current' => ['boolean'],
         ]);
 
-        if ($this->editingPeriodId !== null) {
-            Auth::user()->periods()->findOrFail($this->editingPeriodId)->update($validated);
+        if ($period !== null) {
+            $period->update($validated);
             $message = 'Período actualizado.';
         } else {
             Auth::user()->periods()->create($validated);
