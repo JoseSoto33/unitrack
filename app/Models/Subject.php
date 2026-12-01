@@ -57,7 +57,7 @@ class Subject extends Model
     }
 
     /**
-     * Suggest the status automatically when the final grade is recorded.
+     * Derive the status from the final grade whenever one exists.
      */
     protected static function booted(): void
     {
@@ -66,11 +66,9 @@ class Subject extends Model
                 return;
             }
 
-            if ($subject->isDirty('final_grade') || $subject->isDirty('min_passing_grade')) {
-                $subject->status = (float) $subject->final_grade >= (float) $subject->min_passing_grade
-                    ? SubjectStatus::Passed
-                    : SubjectStatus::Failed;
-            }
+            $subject->status = (float) $subject->final_grade >= (float) $subject->min_passing_grade
+                ? SubjectStatus::Passed
+                : SubjectStatus::Failed;
         });
     }
 

@@ -6,6 +6,7 @@ use App\Livewire\ProfileEdit;
 use App\Livewire\StudentCareers;
 use App\Livewire\StudentDashboard;
 use App\Livewire\StudentPeriods;
+use App\Livewire\StudentSubjects;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', StudentDashboard::class)->name('dashboard');
     Route::get('/careers', StudentCareers::class)->name('careers');
     Route::get('/periods', StudentPeriods::class)->name('periods');
+    Route::get('/subjects', StudentSubjects::class)->name('subjects');
     Route::get('/profile', ProfileEdit::class)->name('profile');
 });
 
