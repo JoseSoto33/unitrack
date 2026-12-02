@@ -11,27 +11,52 @@
 
 Plataforma web para que estudiantes universitarios gestionen su trayectoria académica: carreras, períodos, materias, evaluaciones, horarios y un calendario de actividades pendientes y entregadas.
 
+> **Versión actual: v1.0.0** (2026-12-02) — roadmap funcional completo: panel de administración + aplicación del estudiante. Consulta el [CHANGELOG](CHANGELOG.md).
+
 ---
 
 ## Tabla de contenidos
 
-- [Descripción](#descripción)
-- [Funcionalidades](#funcionalidades)
-- [Roles y permisos](#roles-y-permisos)
-- [Stack tecnológico](#stack-tecnológico)
-- [Modelo de datos](#modelo-de-datos)
-- [Enumeraciones](#enumeraciones)
-- [Reglas de negocio](#reglas-de-negocio)
-- [Arquitectura del proyecto](#arquitectura-del-proyecto)
-- [Requisitos](#requisitos)
-- [Instalación](#instalación)
-- [Comandos útiles](#comandos-útiles)
-- [Pruebas y calidad de código](#pruebas-y-calidad-de-código)
-- [Desarrollo asistido por IA](#desarrollo-asistido-por-ia)
-- [Decisiones pendientes](#decisiones-pendientes)
-- [Hoja de ruta](#hoja-de-ruta)
-- [Contribución](#contribución)
-- [Licencia](#licencia)
+- [UniTrack](#unitrack)
+  - [Tabla de contenidos](#tabla-de-contenidos)
+  - [Descripción](#descripción)
+  - [Funcionalidades](#funcionalidades)
+    - [Usuario regular](#usuario-regular)
+    - [Usuario administrador](#usuario-administrador)
+  - [Roles y permisos](#roles-y-permisos)
+    - [Usuario regular](#usuario-regular-1)
+    - [Usuario administrador](#usuario-administrador-1)
+    - [Ejemplo de Policy](#ejemplo-de-policy)
+  - [Stack tecnológico](#stack-tecnológico)
+  - [📅 Calendario con FullCalendar](#-calendario-con-fullcalendar)
+    - [Opciones de implementación](#opciones-de-implementación)
+    - [Características del calendario](#características-del-calendario)
+  - [Modelo de datos](#modelo-de-datos)
+    - [Diagrama entidad-relación](#diagrama-entidad-relación)
+    - [Relaciones](#relaciones)
+    - [Relaciones Eloquent principales](#relaciones-eloquent-principales)
+  - [Enumeraciones](#enumeraciones)
+  - [Reglas de negocio](#reglas-de-negocio)
+    - [Evaluaciones](#evaluaciones)
+    - [Estado de entrega](#estado-de-entrega)
+    - [Estado de la materia](#estado-de-la-materia)
+    - [Horarios](#horarios)
+    - [Períodos](#períodos)
+  - [Arquitectura del proyecto](#arquitectura-del-proyecto)
+  - [Requisitos](#requisitos)
+  - [Instalación](#instalación)
+    - [1. Clonar el repositorio](#1-clonar-el-repositorio)
+    - [2. Instalar dependencias](#2-instalar-dependencias)
+    - [3. Configurar el entorno](#3-configurar-el-entorno)
+    - [4. Base de datos y almacenamiento](#4-base-de-datos-y-almacenamiento)
+    - [5. Levantar el entorno de desarrollo](#5-levantar-el-entorno-de-desarrollo)
+  - [Comandos útiles](#comandos-útiles)
+  - [Pruebas y calidad de código](#pruebas-y-calidad-de-código)
+  - [Desarrollo asistido por IA](#desarrollo-asistido-por-ia)
+  - [Decisiones pendientes](#decisiones-pendientes)
+  - [Hoja de ruta](#hoja-de-ruta)
+  - [Contribución](#contribución)
+  - [Licencia](#licencia)
 
 ---
 
@@ -58,6 +83,8 @@ La aplicación tiene dos tipos de usuario:
 - **Autenticación y perfil**
   - Registro e inicio de sesión con correo y contraseña.
   - Datos personales: nombre, apellido, cédula, biografía corta, foto de perfil y sexo (hombre, mujer).
+  - Implementado con componentes Livewire (`/register`, `/login`, `/profile`); la foto se guarda en el disco público (`avatars/`).
+  - Navegación con menú lateral izquierdo (Dashboard, Carreras, Períodos, Materias, Actividades, Horarios, Calendario, Perfil).
 - **Carreras universitarias**
   - Inscripción en una o varias carreras, de una o varias universidades.
   - Estado por carrera: en curso, graduado, retirado o pausado.
@@ -70,19 +97,22 @@ La aplicación tiene dos tipos de usuario:
   - Fecha de asignación, fecha límite de entrega y fecha real de entrega.
   - Valor porcentual, valor neto y nota obtenida.
 - **Horarios**
-  - Bloques de clase por materia: día, hora de inicio y hora de finalización.
+  - Horario por materia: varios días de clase y, por día, varios rangos de hora de inicio y fin (mínimo 30 minutos, sin solapamientos).
 - **Visualización**
-  - Calendario de actividades entregadas y pendientes.
-  - Horario de clases diario, semanal y mensual de cada período.
+  - Calendario de actividades entregadas y pendientes con vistas mensual y diaria, y filtros por materia, tipo y estado de entrega.
+  - Cuadro de horario semanal de cada período.
 
 ### Usuario administrador
 
-- Gestión de usuarios.
+- Gestión de usuarios (recurso Filament solo-admin, con salvaguardas anti-bloqueo: no puede eliminarse ni quitarse su propio rol admin; tampoco pueden eliminarse usuarios que crearon universidades o carreras, por las claves foráneas `created_by`).
 - Gestión de universidades.
 - Gestión del catálogo de carreras universitarias.
 - Gestión de materias, actividades y horarios (con las restricciones de propiedad descritas en [Roles y permisos](#roles-y-permisos)).
-- Consulta de los horarios de los usuarios regulares.
-- Consulta del calendario de actividades de los usuarios regulares.
+- Cuadro de horario semanal propio dentro de «Horarios» (matriz de días × horas en tramos de 15 minutos con rango derivado de los bloques, fondo de color cubriendo todo el bloque y actualización automática).
+- Calendario de actividades propias dentro de «Actividades» (vistas mes/semana/día, filtros por materia/tipo/estado y modal de detalle).
+- Dashboard con tarjetas de estadísticas propias (materias, pendientes, vencidas), gráfico de actividades por mes, donut de estado de entrega, tabla de actividades recientes y tarjeta de perfil con promedio general.
+- Tema del panel en paleta lime/stone (colores de la referencia visual), modo claro por defecto y botón en la barra superior para alternar claro/oscuro (preferencia persistente por navegador).
+- Tras crear o editar un registro, la aplicación vuelve al listado (a la pestaña de tabla en horarios y actividades); «crear y crear otro» permanece en el formulario.
 
 ---
 
@@ -111,10 +141,10 @@ La autorización se implementa con **Policies** de Laravel. Las Policies se apli
 | Usuarios | ✅ | ✅ | ✅ | ✅ |
 | Universidades | ✅ | ✅ | ✅ | ✅ |
 | Carreras (catálogo) | ✅ | ✅ | ✅ | ✅ |
-| Períodos | ✅ | ✅ | Solo propios | Solo propios |
-| Materias | ✅ | ✅ | Solo propias | Solo propias |
-| Actividades | ✅ | ✅ | Solo propias | Solo propias |
-| Horarios | ✅ | ✅ | Solo propios | Solo propios |
+| Períodos | Solo propios | ✅ | Solo propios | Solo propios |
+| Materias | Solo propias | ✅ | Solo propias | Solo propias |
+| Actividades | Solo propias | ✅ | Solo propias | Solo propias |
+| Horarios | Solo propios | ✅ | Solo propios | Solo propios |
 | Calendarios | ✅ (todos) | — | — | — |
 
 > **Regla general de propiedad:** un registro solo puede ser modificado o eliminado por el usuario que lo creó (`user_id`). La única excepción son las universidades, las carreras del catálogo y los usuarios, que el administrador gestiona por completo.
@@ -165,6 +195,25 @@ public function delete(User $user, Subject $subject): bool
 
 ---
 
+## 📅 Calendario con FullCalendar
+
+El calendario de tareas y actividades se implementa con **FullCalendar.js**, integrado con Filament PHP 5.
+
+### Opciones de implementación
+
+1. **`saade/filament-fullcalendar` v5** (elegida): paquete compatible con Filament 4/5, registrado como plugin del panel; el tema del panel importa su stylesheet.
+2. **Integración manual**: componente Livewire personalizado con FullCalendar.js (descartada).
+
+### Características del calendario
+
+- Pestaña «Calendario» (activa por defecto) dentro de la sección «Actividades», junto a la pestaña «Actividades agregadas» (tabla con editar/eliminar); el botón de crear está visible en ambas. El widget es `ActivityCalendarWidget`.
+- Vista mensual, semanal y diaria; tramos de 15 minutos en las vistas de tiempo; locale español.
+- Eventos propios del rango visible, fechados por su fecha límite (`due_at`).
+- Filtrar por materia, tipo de actividad y estado de entrega (entregada/pendiente/vencida).
+- Colores diferenciados por tipo de actividad (paleta de 10 colores en `Activity::TYPE_COLORS`).
+- Click en evento para ver detalles en un modal (infolist); la edición se hace desde el recurso de actividades.
+- Solo actividades propias (propiedad estricta, sin excepción de admin).
+
 ## Modelo de datos
 
 ### Diagrama entidad-relación
@@ -179,11 +228,12 @@ erDiagram
     CAREERS ||--o{ PERIODS : "tiene"
     USERS ||--o{ PERIODS : "registra"
     PERIODS ||--o{ SUBJECTS : "contiene"
-    USERS ||--o{ SUBJECTS : "registra"
     SUBJECTS ||--o{ ACTIVITIES : "tiene"
     USERS ||--o{ ACTIVITIES : "registra"
     SUBJECTS ||--o{ SCHEDULES : "se dicta en"
     USERS ||--o{ SCHEDULES : "registra"
+    SCHEDULES ||--o{ CLASS_DAYS : "tiene"
+    CLASS_DAYS ||--o{ TIME_RANGES : "tiene"
 
     USERS {
         bigint id PK
@@ -193,7 +243,7 @@ erDiagram
         text bio "nullable"
         string avatar_path "nullable"
         enum sex "male, female"
-        enum role "admin, regular"
+        string role "admin, student"
         string email UK
         string password
     }
@@ -235,7 +285,6 @@ erDiagram
         bigint id PK
         bigint user_id FK
         bigint career_id FK
-        smallint year
         enum type "annual, quarterly, semester"
         tinyint number "1, 2, 3..."
         date starts_on
@@ -245,7 +294,6 @@ erDiagram
 
     SUBJECTS {
         bigint id PK
-        bigint user_id FK
         bigint period_id FK
         string name
         string professor "nullable"
@@ -262,11 +310,11 @@ erDiagram
         bigint user_id FK
         bigint subject_id FK
         string title
-        enum type
+        enum type "exam, midterm, quiz, workshop, presentation, report, essay, debate, discussion, other"
         enum modality "individual, pair, group"
         date assigned_on
         datetime due_at
-        datetime submitted_at "nullable"
+        datetime delivered_at "nullable"
         decimal percentage
         decimal net_value
         decimal grade "nullable"
@@ -276,7 +324,18 @@ erDiagram
         bigint id PK
         bigint user_id FK
         bigint subject_id FK
+    }
+
+    CLASS_DAYS {
+        bigint id PK
+        bigint schedule_id FK
         tinyint day_of_week "1 = lunes ... 7 = domingo"
+        enum modality "in_person, online (nullable, hereda de la materia)"
+    }
+
+    TIME_RANGES {
+        bigint id PK
+        bigint class_day_id FK
         time starts_at
         time ends_at
     }
@@ -294,17 +353,21 @@ erDiagram
 | Carrera → Período | 1:N | `periods.career_id` |
 | Usuario → Período | 1:N | `periods.user_id` |
 | Período → Materia | 1:N | `subjects.period_id` |
-| Usuario → Materia | 1:N | `subjects.user_id` |
+| Usuario → Materia | 1:N (transitiva) | A través de `subjects.period_id` → `periods.user_id` |
 | Materia → Actividad | 1:N | `activities.subject_id` |
 | Usuario → Actividad | 1:N | `activities.user_id` |
 | Materia → Horario | 1:N | `schedules.subject_id` |
 | Usuario → Horario | 1:N | `schedules.user_id` |
+| Horario → Día de clase | 1:N | `class_days.schedule_id` |
+| Día de clase → Rango de hora | 1:N | `time_ranges.class_day_id` |
 
 **Notas de diseño**
 
 - El estado de una carrera (`en curso`, `graduado`, etc.) depende del estudiante, no de la carrera. Por eso se guarda en la tabla pivote `career_user` y no en `careers`.
-- `user_id` se repite en `periods`, `subjects`, `activities` y `schedules`. Aunque podría deducirse a través de las relaciones, tenerlo directamente simplifica las comprobaciones de propiedad en las Policies y los filtros por usuario.
-- La consistencia se valida al guardar: el `user_id` de una actividad o de un horario debe coincidir con el `user_id` de su materia.
+- El título de una carrera es único dentro de cada universidad (`unique(['university_id', 'title'])`); el mismo título puede existir en universidades distintas.
+- La inscripción en `career_user` se crea con estado `in_progress` por defecto.
+- `user_id` se repite en `periods`, `activities` y `schedules` para simplificar las comprobaciones de propiedad y los filtros por usuario. En `subjects` no existe: el propietario se obtiene por transitividad a través del período (`subject.period.user_id`).
+- La consistencia se valida al guardar: el `user_id` de una actividad o de un horario debe coincidir con el usuario propietario de su materia (vía período).
 - Las claves foráneas de los registros del estudiante usan `cascadeOnDelete()`. Al eliminar un usuario o una materia, se eliminan también sus registros dependientes.
 
 ### Relaciones Eloquent principales
@@ -324,7 +387,6 @@ public function careers(): BelongsToMany
 }
 
 public function periods(): HasMany    { return $this->hasMany(Period::class); }
-public function subjects(): HasMany   { return $this->hasMany(Subject::class); }
 public function activities(): HasMany { return $this->hasMany(Activity::class); }
 public function schedules(): HasMany  { return $this->hasMany(Schedule::class); }
 ```
@@ -337,7 +399,7 @@ Los valores se almacenan en inglés (`snake_case`) y se muestran traducidos en l
 
 | Enum | Valor almacenado → Etiqueta |
 |------|-----------------------------|
-| `Role` | `admin` → Administrador · `regular` → Estudiante |
+| `Role` | `admin` → Administrador · `student` → Estudiante |
 | `Sex` | `male` → Hombre · `female` → Mujer |
 | `CareerStatus` | `in_progress` → En curso · `graduated` → Graduado · `withdrawn` → Retirado · `paused` → Pausado |
 | `PeriodType` | `annual` → Año · `quarterly` → Trimestre · `semester` → Semestre |
@@ -390,24 +452,29 @@ El estado de entrega no se almacena; se calcula a partir de las fechas:
 
 | Condición | Estado |
 |-----------|--------|
-| `submitted_at` tiene valor | Entregada |
-| `submitted_at` es nulo y `due_at` es futuro | Pendiente |
-| `submitted_at` es nulo y `due_at` ya pasó | Vencida |
+| `delivered_at` tiene valor | Entregada |
+| `delivered_at` es nulo y `due_at` es futuro | Pendiente |
+| `delivered_at` es nulo y `due_at` ya pasó | Vencida |
 
 ### Estado de la materia
 
-- Si `final_grade ≥ min_passing_grade`, la materia puede marcarse como **aprobada**. En caso contrario, como **reprobada**.
-- El estado puede actualizarse manualmente o sugerirse automáticamente al registrar la nota final.
+- Si `final_grade ≥ min_passing_grade`, la materia queda **aprobada**; en caso contrario, **reprobada**.
+- Al registrar o cambiar la nota final (o la mínima aprobatoria con nota final presente), el estado se actualiza **automáticamente**. Sin nota final, el estado se edita manualmente.
 
 ### Horarios
 
-- `ends_at` debe ser posterior a `starts_at`.
-- Un mismo usuario no puede tener dos bloques que se solapen el mismo día dentro del mismo período.
-- Las vistas diaria, semanal y mensual se generan repitiendo los bloques semanales entre `periods.starts_on` y `periods.ends_on`.
+- Un horario (`schedules`) pertenece a un usuario y una materia; sus días (`class_days`) y rangos de hora (`time_ranges`) cuelgan en cascada.
+- Una materia puede verse en **varios días** y cada día admite **varios rangos de hora**; el mismo día no puede repetirse dentro de un horario.
+- Cada rango debe durar **al menos 30 minutos** y terminar después de empezar. Las horas se eligen de **franjas de 15 minutos** (00, 15, 30, 45) en formato 12h con AM/PM.
+- En un mismo día no puede haber dos rangos iguales ni ningún inicio o fin que caiga dentro de otro rango. Los rangos adyacentes (fin = inicio del siguiente) sí se permiten.
+- Un mismo usuario no puede tener rangos solapados el mismo día dentro del mismo período, aunque sean de materias distintas.
+- La modalidad de un día (`class_days.modality`) es **obligatoria** (presencial u online); en materias híbridas puede alternar entre días.
+- La sección «Horarios» del panel tiene **dos pestañas**: «Cuadro de horario» (activa por defecto) y «Bloques agregados» (tabla con editar/eliminar); el botón de crear bloque está visible en ambas. El cuadro muestra la **matriz semanal** del período seleccionado (por defecto el activo): días en columnas de igual ancho y filas cada **15 minutos**, en un rango de horas **derivado automáticamente** desde el inicio más temprano hasta el fin más tardío de los bloques del período (redondeado a cuartos de hora y **más un intervalo de 15 minutos al final**); sin bloques, muestra un estado vacío. Celdas con bordes y bloques en columna flexible (materia a 1rem, modalidad a 12px) cuyo fondo de color abarca todos los intervalos que ocupa el bloque. Se actualiza automáticamente cada 5 segundos.
 
 ### Períodos
 
-- Cada usuario puede tener **un único período activo** (`is_current = true`) por carrera.
+- Cada usuario (estudiante o administrador) crea y gestiona **sus propios períodos**; nadie puede ver ni gestionar los períodos de otro usuario.
+- Cada usuario puede tener **un único período activo** (`is_current = true`) por carrera. Al marcar un período como activo, el anterior activo de esa misma carrera se desactiva automáticamente.
 - El horario y el calendario muestran por defecto el período activo.
 
 ---
@@ -451,10 +518,16 @@ tests/
 | Ruta | Descripción | Acceso |
 |------|-------------|--------|
 | `/` | Página de bienvenida | Público |
-| `/login`, `/register` | Autenticación | Invitados |
-| `/dashboard` | Resumen académico del estudiante | Autenticado |
-| `/careers`, `/periods`, `/subjects`, `/activities`, `/schedules` | Gestión académica | Autenticado |
-| `/calendar` | Calendario de actividades | Autenticado |
+| `/login`, `/register` | Autenticación de estudiantes (Livewire) | Invitados |
+| `/profile` | Perfil del estudiante (datos personales y avatar) | Autenticado |
+| `/logout` (POST) | Cierre de sesión | Autenticado |
+| `/dashboard` | Resumen académico del estudiante (Livewire) | Autenticado |
+| `/careers` | Carreras del estudiante (inscripción, estado y fechas) | Autenticado |
+| `/periods` | Períodos académicos del estudiante (registro, edición y período actual) | Autenticado |
+| `/subjects` | Materias del estudiante (registro, notas y estado automático) | Autenticado |
+| `/activities` | Actividades del estudiante (registro, entregas, porcentajes y notas) | Autenticado |
+| `/schedules` | Horarios del estudiante (cuadro semanal y gestión de días/rangos) | Autenticado |
+| `/calendar` | Calendario de actividades del estudiante (vista mensual y diaria, filtros) | Autenticado |
 | `/admin` | Panel de administración Filament | Administrador |
 
 ---
@@ -607,7 +680,7 @@ Las guías propias del proyecto se añaden en `.ai/guidelines/`.
 ## Decisiones pendientes
 
 - [ ] **Nombre oficial** del proyecto.
-- [ ] **Catálogo de períodos:** ¿los crea cada estudiante, o el administrador publica un calendario académico por universidad y el estudiante lo selecciona?
+- [x] **Catálogo de períodos:** resuelto (2026-11-19) — no hay catálogo publicado por el administrador; cada usuario (estudiante o admin) crea y gestiona sus propios períodos, sin campo `year` y con fechas de inicio/fin propias.
 - [ ] **Carreras:** ¿el estudiante solo puede elegir carreras del catálogo, o también puede proponer carreras nuevas para que el administrador las apruebe?
 - [ ] **Escala de notas:** ¿se define por materia (`max_grade`) o por universidad?
 - [ ] **Opciones de sexo:** confirmar si se mantienen solo las opciones actuales (hombre, mujer).

@@ -3,10 +3,15 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Sex;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -15,16 +20,22 @@ use Illuminate\Support\Str;
 /**
  * @property int $id
  * @property string $name
+ * @property string|null $last_name
  * @property string $email
+ * @property string|null $national_id
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property string|null $bio
+ * @property string|null $avatar
+ * @property Sex|null $sex
  * @property string|null $remember_token
+ * @property string $role
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'last_name', 'email', 'national_id', 'password', 'bio', 'avatar', 'sex', 'role'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -39,7 +50,76 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'sex' => Sex::class,
         ];
+    }
+
+    /**
+     * @return BelongsToMany<University, $this>
+     */
+    public function universities(): BelongsToMany
+    {
+        return $this->belongsToMany(University::class)->withTimestamps();
+    }
+
+    /**
+     * @return BelongsToMany<Career, $this>
+     */
+    public function careers(): BelongsToMany
+    {
+        return $this->belongsToMany(Career::class)
+            ->withPivot(['status', 'started_at', 'finished_at'])
+            ->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<Period, $this>
+     */
+    public function periods(): HasMany
+    {
+        return $this->hasMany(Period::class);
+    }
+
+    /**
+     * @return HasMany<Activity, $this>
+     */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(Activity::class);
+    }
+
+    /**
+     * @return HasMany<Schedule, $this>
+     */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
+    /**
+     * @return HasMany<University, $this>
+     */
+    public function createdUniversities(): HasMany
+    {
+        return $this->hasMany(University::class, 'created_by');
+    }
+
+    /**
+     * @return HasMany<Career, $this>
+     */
+    public function createdCareers(): HasMany
+    {
+        return $this->hasMany(Career::class, 'created_by');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isAdmin();
     }
 
     /**
