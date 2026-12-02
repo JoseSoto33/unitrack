@@ -4,10 +4,10 @@ namespace App\Livewire;
 
 use App\Models\Period;
 use App\Models\Schedule;
-use Filament\Facades\Filament;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -18,7 +18,7 @@ class ScheduleGrid extends Component
     public function mount(): void
     {
         $this->periodId = Period::query()
-            ->where('user_id', Filament::auth()->id())
+            ->where('user_id', Auth::id())
             ->orderByDesc('is_current')
             ->first()?->id;
     }
@@ -30,7 +30,7 @@ class ScheduleGrid extends Component
     public function periods(): array
     {
         return Period::query()
-            ->where('user_id', Filament::auth()->id())
+            ->where('user_id', Auth::id())
             ->with('career')
             ->get()
             ->mapWithKeys(fn (Period $period): array => [
@@ -73,7 +73,7 @@ class ScheduleGrid extends Component
     private function ownSchedules(): Collection
     {
         return Schedule::query()
-            ->where('user_id', Filament::auth()->id())
+            ->where('user_id', Auth::id())
             ->whereHas('subject', fn ($query) => $query->where('period_id', $this->periodId))
             ->with(['subject', 'classDays.timeRanges'])
             ->get();
