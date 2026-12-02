@@ -9,10 +9,10 @@
     @endif
 
     <div class="flex gap-2">
-        <button type="button" wire:click="$set('tab', 'grid')" class="rounded-lg px-4 py-2 text-sm font-medium {{ $tab === 'grid' ? 'bg-lime-600 text-white' : 'border border-stone-300 text-gray-700 hover:bg-stone-100' }}">
+        <button type="button" wire:click="$set('tab', 'grid')" class="rounded-lg px-4 py-2 text-sm font-medium {{ $tab === 'grid' ? 'bg-lime-600 text-white' : 'border border-stone-300 bg-white text-gray-700 hover:bg-stone-100' }}">
             Cuadro de horario
         </button>
-        <button type="button" wire:click="$set('tab', 'list')" class="rounded-lg px-4 py-2 text-sm font-medium {{ $tab === 'list' ? 'bg-lime-600 text-white' : 'border border-stone-300 text-gray-700 hover:bg-stone-100' }}">
+        <button type="button" wire:click="$set('tab', 'list')" class="rounded-lg px-4 py-2 text-sm font-medium {{ $tab === 'list' ? 'bg-lime-600 text-white' : 'border border-stone-300 bg-white text-gray-700 hover:bg-stone-100' }}">
             Horarios agregados
         </button>
     </div>
