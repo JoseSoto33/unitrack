@@ -2,20 +2,20 @@
     <div class="flex flex-wrap items-end gap-4">
         <div class="flex flex-col gap-1">
             <label for="gridPeriodId" class="text-sm font-medium text-gray-700 dark:text-gray-200">Período</label>
-            <x-filament::input.select id="gridPeriodId" wire:model.live="periodId" class="max-w-sm">
+            <select id="gridPeriodId" wire:model.live="periodId" class="max-w-sm rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 dark:border-white/10 dark:bg-gray-900 dark:text-gray-200">
                 @foreach ($this->periods as $id => $label)
                     <option wire:key="period-{{ $id }}" value="{{ $id }}">{{ $label }}</option>
                 @endforeach
-            </x-filament::input.select>
+            </select>
         </div>
     </div>
 
     @if ($this->grid['empty'])
-        <x-filament::section>
+        <div class="rounded-xl border border-stone-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-gray-900">
             <p class="text-sm text-gray-500 dark:text-gray-400">
                 No hay bloques de horario en este período. Agrega bloques desde «Horarios» para verlos aquí.
             </p>
-        </x-filament::section>
+        </div>
     @else
         <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-gray-900">
             <table class="w-full table-fixed border-collapse text-sm">
