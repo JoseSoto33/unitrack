@@ -82,7 +82,7 @@ La aplicación tiene dos tipos de usuario:
   - Registro e inicio de sesión con correo y contraseña.
   - Datos personales: nombre, apellido, cédula, biografía corta, foto de perfil y sexo (hombre, mujer).
   - Implementado con componentes Livewire (`/register`, `/login`, `/profile`); la foto se guarda en el disco público (`avatars/`).
-  - Navegación con menú lateral izquierdo (Dashboard, Carreras, Períodos, Materias, Actividades, Horarios, Perfil; crecerá con cada slice de la app del estudiante).
+  - Navegación con menú lateral izquierdo (Dashboard, Carreras, Períodos, Materias, Actividades, Horarios, Calendario, Perfil).
 - **Carreras universitarias**
   - Inscripción en una o varias carreras, de una o varias universidades.
   - Estado por carrera: en curso, graduado, retirado o pausado.
@@ -97,8 +97,8 @@ La aplicación tiene dos tipos de usuario:
 - **Horarios**
   - Horario por materia: varios días de clase y, por día, varios rangos de hora de inicio y fin (mínimo 30 minutos, sin solapamientos).
 - **Visualización**
-  - Calendario de actividades entregadas y pendientes.
-  - Horario de clases diario, semanal y mensual de cada período.
+  - Calendario de actividades entregadas y pendientes con vistas mensual y diaria, y filtros por materia, tipo y estado de entrega.
+  - Cuadro de horario semanal de cada período.
 
 ### Usuario administrador
 
@@ -525,7 +525,7 @@ tests/
 | `/subjects` | Materias del estudiante (registro, notas y estado automático) | Autenticado |
 | `/activities` | Actividades del estudiante (registro, entregas, porcentajes y notas) | Autenticado |
 | `/schedules` | Horarios del estudiante (cuadro semanal y gestión de días/rangos) | Autenticado |
-| `/calendar` | Calendario de actividades (pendiente) | Autenticado |
+| `/calendar` | Calendario de actividades del estudiante (vista mensual y diaria, filtros) | Autenticado |
 | `/admin` | Panel de administración Filament | Administrador |
 
 ---
