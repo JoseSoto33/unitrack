@@ -177,3 +177,29 @@ test('month navigation shows activities of the next month', function () {
         ->call('nextMonth')
         ->assertSee('Actividad de Julio');
 });
+
+test('advancing from the last day of a long month lands on the next month', function () {
+    $this->travelTo(Carbon::create(2026, 1, 31));
+
+    $student = User::factory()->create();
+
+    $this->actingAs($student);
+
+    Livewire::test(StudentCalendar::class)
+        ->assertSet('currentMonth', '2026-01')
+        ->call('nextMonth')
+        ->assertSet('currentMonth', '2026-02');
+});
+
+test('going back from the last day of a long month lands on the previous month', function () {
+    $this->travelTo(Carbon::create(2026, 3, 31));
+
+    $student = User::factory()->create();
+
+    $this->actingAs($student);
+
+    Livewire::test(StudentCalendar::class)
+        ->assertSet('currentMonth', '2026-03')
+        ->call('previousMonth')
+        ->assertSet('currentMonth', '2026-02');
+});

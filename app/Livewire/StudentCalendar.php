@@ -151,12 +151,12 @@ class StudentCalendar extends Component
 
     public function previousMonth(): void
     {
-        $this->currentMonth = Carbon::createFromFormat('Y-m', $this->currentMonth)->subMonth()->format('Y-m');
+        $this->currentMonth = Carbon::createFromFormat('Y-m', $this->currentMonth)->startOfMonth()->subMonth()->format('Y-m');
     }
 
     public function nextMonth(): void
     {
-        $this->currentMonth = Carbon::createFromFormat('Y-m', $this->currentMonth)->addMonth()->format('Y-m');
+        $this->currentMonth = Carbon::createFromFormat('Y-m', $this->currentMonth)->startOfMonth()->addMonth()->format('Y-m');
     }
 
     public function goToday(): void
