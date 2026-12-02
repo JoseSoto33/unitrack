@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-end gap-4">
         <div class="flex flex-col gap-1">
             <label for="gridPeriodId" class="text-sm font-medium text-gray-700 dark:text-gray-200">Período</label>
-            <select id="gridPeriodId" wire:model.live="periodId" class="max-w-sm rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 dark:border-white/10 dark:bg-gray-900 dark:text-gray-200">
+            <select id="gridPeriodId" wire:model.live="periodId" class="max-w-sm rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30 dark:border-white/10 dark:bg-gray-900 dark:text-gray-200">
                 @foreach ($this->periods as $id => $label)
                     <option wire:key="period-{{ $id }}" value="{{ $id }}">{{ $label }}</option>
                 @endforeach
