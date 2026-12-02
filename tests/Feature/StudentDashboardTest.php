@@ -68,3 +68,15 @@ test('upcoming deliveries are ordered by due date', function () {
     Livewire::test(StudentDashboard::class)
         ->assertSeeInOrder(['Entrega pronto', 'Entrega tarde']);
 });
+
+test('overdue activities are excluded from upcoming deliveries', function () {
+    $student = User::factory()->create();
+    Activity::factory()->for($student)->create(['title' => 'Entrega vencida', 'due_at' => now()->subDays(2)]);
+    Activity::factory()->for($student)->create(['title' => 'Entrega futura', 'due_at' => now()->addDays(2)]);
+
+    $this->actingAs($student);
+
+    Livewire::test(StudentDashboard::class)
+        ->assertSee('Entrega futura')
+        ->assertDontSee('Entrega vencida');
+});

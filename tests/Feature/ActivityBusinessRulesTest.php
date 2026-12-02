@@ -16,6 +16,14 @@ test('net value is recomputed when the percentage changes', function () {
     expect($activity->fresh()->net_value)->toBe('10.00');
 });
 
+test('net value is recomputed when the subject scale changes', function () {
+    $activity = Activity::factory()->create(['percentage' => 25]);
+
+    $activity->subject->update(['max_grade' => 30]);
+
+    expect($activity->fresh()->net_value)->toBe('7.50');
+});
+
 test('delivered activities show entregada status', function () {
     $activity = Activity::factory()->delivered()->create();
 
