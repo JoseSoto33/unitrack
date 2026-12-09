@@ -99,6 +99,8 @@ return [
 
     'key' => env('APP_KEY'),
 
+    'seed_admin_password' => env('SEED_ADMIN_PASSWORD', 'password'),
+
     'previous_keys' => [
         ...array_filter(
             explode(',', (string) env('APP_PREVIOUS_KEYS', '')),

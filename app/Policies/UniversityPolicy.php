@@ -46,6 +46,7 @@ class UniversityPolicy
     {
         return $user->isAdmin()
             && $university->careers()->doesntExist()
-            && $university->users()->doesntExist();
+            && $university->users()->doesntExist()
+            && $university->students()->doesntExist();
     }
 }

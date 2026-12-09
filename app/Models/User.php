@@ -10,6 +10,7 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -30,10 +31,11 @@ use Illuminate\Support\Str;
  * @property Sex|null $sex
  * @property string|null $remember_token
  * @property string $role
+ * @property int|null $university_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'last_name', 'email', 'national_id', 'password', 'bio', 'avatar', 'sex', 'role'])]
+#[Fillable(['name', 'last_name', 'email', 'national_id', 'password', 'bio', 'avatar', 'sex', 'role', 'university_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -52,6 +54,14 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'sex' => Sex::class,
         ];
+    }
+
+    /**
+     * @return BelongsTo<University, $this>
+     */
+    public function university(): BelongsTo
+    {
+        return $this->belongsTo(University::class);
     }
 
     /**

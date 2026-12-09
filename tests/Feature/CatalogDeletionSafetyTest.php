@@ -96,3 +96,20 @@ test('bulk deletion keeps universities with careers', function () {
     $this->assertDatabaseHas(University::class, ['id' => $protected->id]);
     $this->assertDatabaseMissing(University::class, ['id' => $deletable->id]);
 });
+
+test('a university with profile students cannot be deleted', function () {
+    $admin = User::factory()->admin()->create();
+    $university = University::factory()->create();
+    User::factory()->create(['university_id' => $university->id]);
+
+    expect($admin->can('delete', $university))->toBeFalse();
+});
+
+test('the database rejects deleting a university with profile students', function () {
+    $university = University::factory()->create();
+    User::factory()->create(['university_id' => $university->id]);
+
+    expect(fn () => $university->delete())->toThrow(QueryException::class);
+
+    $this->assertDatabaseHas(University::class, ['id' => $university->id]);
+});

@@ -82,7 +82,7 @@ La aplicación tiene dos tipos de usuario:
 
 - **Autenticación y perfil**
   - Registro e inicio de sesión con correo y contraseña.
-  - Datos personales: nombre, apellido, cédula, biografía corta, foto de perfil y sexo (hombre, mujer).
+  - Datos personales: nombre, apellido, cédula, biografía corta, foto de perfil, sexo (hombre, mujer) y universidad (seleccionable del catálogo).
   - Implementado con componentes Livewire (`/register`, `/login`, `/profile`); la foto se guarda en el disco público (`avatars/`).
   - Navegación con menú lateral izquierdo (Dashboard, Carreras, Períodos, Materias, Actividades, Horarios, Calendario, Perfil).
 - **Carreras universitarias**
@@ -602,7 +602,9 @@ El *seeder* crea un usuario administrador para desarrollo:
 |--------|------------|
 | `admin@unitrack.test` | `password` |
 
-> Cambia estas credenciales antes de desplegar en cualquier entorno accesible públicamente.
+> Cambia estas credenciales antes de desplegar en cualquier entorno accesible públicamente. La contraseña del admin de desarrollo se toma de la variable `SEED_ADMIN_PASSWORD` del `.env` (por defecto `password`).
+
+El *seeder* también pobla los catálogos (`VenezuelanUniversitiesSeeder`, idempotente) con las **173 instituciones del portal oficial del MPPEU** (`portal.mppeu.gob.ve/universidades`, datos en `database/seeders/data/mppeu_universities.json`) y sus carreras de pregrado/postgrado tomadas de la «Oferta académica» de cada ficha, más un suplemento curado de ubicación/web/carreras para las 15 universidades más conocidas. **Requiere un usuario administrador existente** (lo crea `DatabaseSeeder`): el seeder de catálogos no provisiona cuentas. El administrador puede corregir, completar o eliminar entradas no referenciadas desde el panel.
 
 ### 5. Levantar el entorno de desarrollo
 
