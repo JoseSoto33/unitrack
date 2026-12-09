@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Universities\Tables;
 
+use App\Models\University;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -47,13 +48,15 @@ class UniversitiesTable
             ->filters([
                 //
             ])
+            ->checkIfRecordIsSelectableUsing(fn (University $record): bool => $record->careers()->doesntExist() && $record->users()->doesntExist())
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->authorizeIndividualRecords(),
                 ]),
             ]);
     }

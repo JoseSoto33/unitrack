@@ -44,6 +44,8 @@ class CareerPolicy
      */
     public function delete(User $user, Career $career): bool
     {
-        return $user->isAdmin();
+        return $user->isAdmin()
+            && $career->periods()->doesntExist()
+            && $career->users()->doesntExist();
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Careers\Tables;
 
+use App\Models\Career;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -36,13 +37,15 @@ class CareersTable
             ->filters([
                 //
             ])
+            ->checkIfRecordIsSelectableUsing(fn (Career $record): bool => $record->periods()->doesntExist() && $record->users()->doesntExist())
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->authorizeIndividualRecords(),
                 ]),
             ]);
     }

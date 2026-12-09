@@ -44,6 +44,8 @@ class UniversityPolicy
      */
     public function delete(User $user, University $university): bool
     {
-        return $user->isAdmin();
+        return $user->isAdmin()
+            && $university->careers()->doesntExist()
+            && $university->users()->doesntExist();
     }
 }
