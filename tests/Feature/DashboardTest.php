@@ -67,7 +67,8 @@ test('the recent activities table shows only own activities', function () {
 
 test('the profile widget shows the user and the grade average', function () {
     $admin = User::factory()->admin()->create();
-    Activity::factory()->for($admin)->graded(15)->create();
+    $period = Period::factory()->for($admin)->create();
+    Subject::factory()->for($period)->create(['max_grade' => 20, 'final_grade' => 15]);
 
     $this->actingAs($admin);
 
@@ -75,5 +76,5 @@ test('the profile widget shows the user and the grade average', function () {
         ->assertSee($admin->name)
         ->assertSee($admin->email)
         ->assertSee('Promedio general')
-        ->assertSee('15.00');
+        ->assertSee('75.00');
 });

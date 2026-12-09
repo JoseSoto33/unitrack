@@ -3,6 +3,7 @@
 use App\Enums\SubjectModality;
 use App\Enums\SubjectStatus;
 use App\Livewire\StudentSubjects;
+use App\Models\Activity;
 use App\Models\Period;
 use App\Models\Subject;
 use App\Models\User;
@@ -144,6 +145,21 @@ test('recording the final grade sets the status automatically', function (string
     'passed' => ['passed', '15'],
     'failed' => ['failed', '8'],
 ]);
+
+test('lowering the scale below existing activity grades is rejected', function () {
+    $student = User::factory()->create();
+    $period = Period::factory()->for($student)->create();
+    $subject = Subject::factory()->for($period)->create(['max_grade' => 20]);
+    Activity::factory()->for($student)->for($subject)->graded(15)->create();
+
+    $this->actingAs($student);
+
+    Livewire::test(StudentSubjects::class)
+        ->call('edit', $subject->id)
+        ->set('max_grade', '10')
+        ->call('save')
+        ->assertHasErrors(['max_grade']);
+});
 
 test('a zero final grade is preserved and marks the subject failed', function () {
     $student = User::factory()->create();
