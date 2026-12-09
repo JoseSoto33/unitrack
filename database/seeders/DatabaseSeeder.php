@@ -15,11 +15,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $admin = User::query()->where('email', 'admin@unitrack.test')->first();
 
-        User::factory()->admin()->create([
-            'name' => 'Admin',
-            'email' => 'admin@unitrack.test',
-        ]);
+        if ($admin === null) {
+            User::factory()->admin()->create([
+                'name' => 'Admin',
+                'email' => 'admin@unitrack.test',
+            ]);
+        }
+
+        $this->call(VenezuelanUniversitiesSeeder::class);
     }
 }

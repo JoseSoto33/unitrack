@@ -46,6 +46,14 @@ class University extends Model
     }
 
     /**
+     * @return HasMany<User, $this>
+     */
+    public function students(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function creator(): BelongsTo

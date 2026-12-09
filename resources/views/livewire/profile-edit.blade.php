@@ -51,6 +51,17 @@
             </div>
 
             <div class="flex flex-col gap-1">
+                <label for="university_id" class="text-sm font-medium text-gray-700">Universidad</label>
+                <select id="university_id" wire:model="university_id" class="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30">
+                    <option value="">Sin universidad</option>
+                    @foreach ($this->universities as $id => $name)
+                        <option value="{{ $id }}">{{ $name }}</option>
+                    @endforeach
+                </select>
+                @error('university_id') <span class="text-[12px] text-red-600">{{ $message }}</span> @enderror
+            </div>
+
+            <div class="flex flex-col gap-1">
                 <label for="bio" class="text-sm font-medium text-gray-700">Biografía corta</label>
                 <textarea id="bio" wire:model="bio" rows="3" maxlength="500" class="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30"></textarea>
                 @error('bio') <span class="text-[12px] text-red-600">{{ $message }}</span> @enderror

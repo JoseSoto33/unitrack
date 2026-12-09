@@ -3,9 +3,11 @@
 namespace App\Livewire;
 
 use App\Enums\Sex;
+use App\Models\University;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -26,6 +28,8 @@ class ProfileEdit extends Component
 
     public string $sex = '';
 
+    public string $university_id = '';
+
     public ?TemporaryUploadedFile $avatar = null;
 
     public function mount(): void
@@ -37,6 +41,7 @@ class ProfileEdit extends Component
         $this->national_id = (string) $user->national_id;
         $this->bio = (string) $user->bio;
         $this->sex = $user->sex === null ? '' : $user->sex->value;
+        $this->university_id = (string) ($user->university_id ?? '');
     }
 
     public function save(): void
@@ -49,6 +54,7 @@ class ProfileEdit extends Component
             'national_id' => ['nullable', 'string', 'max:50', Rule::unique('users', 'national_id')->ignore($user->id)],
             'bio' => ['nullable', 'string', 'max:500'],
             'sex' => ['nullable', Rule::enum(Sex::class)],
+            'university_id' => ['nullable', Rule::exists('universities', 'id')],
             'avatar' => ['nullable', 'image', 'max:2048'],
         ]);
 
@@ -58,6 +64,7 @@ class ProfileEdit extends Component
             'national_id' => $validated['national_id'] ?? null,
             'bio' => $validated['bio'] ?? null,
             'sex' => ($validated['sex'] ?? '') !== '' ? $validated['sex'] : null,
+            'university_id' => ($validated['university_id'] ?? '') !== '' ? (int) $validated['university_id'] : null,
         ];
 
         if ($this->avatar !== null) {
@@ -69,6 +76,15 @@ class ProfileEdit extends Component
         $this->reset('avatar');
 
         session()->flash('status', 'Perfil actualizado.');
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function universities(): array
+    {
+        return University::query()->orderBy('name')->pluck('name', 'id')->all();
     }
 
     public function render(): View

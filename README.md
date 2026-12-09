@@ -82,7 +82,7 @@ La aplicación tiene dos tipos de usuario:
 
 - **Autenticación y perfil**
   - Registro e inicio de sesión con correo y contraseña.
-  - Datos personales: nombre, apellido, cédula, biografía corta, foto de perfil y sexo (hombre, mujer).
+  - Datos personales: nombre, apellido, cédula, biografía corta, foto de perfil, sexo (hombre, mujer) y universidad (seleccionable del catálogo).
   - Implementado con componentes Livewire (`/register`, `/login`, `/profile`); la foto se guarda en el disco público (`avatars/`).
   - Navegación con menú lateral izquierdo (Dashboard, Carreras, Períodos, Materias, Actividades, Horarios, Calendario, Perfil).
 - **Carreras universitarias**
@@ -603,6 +603,8 @@ El *seeder* crea un usuario administrador para desarrollo:
 | `admin@unitrack.test` | `password` |
 
 > Cambia estas credenciales antes de desplegar en cualquier entorno accesible públicamente.
+
+El *seeder* también pobla los catálogos con universidades venezolanas y sus carreras (`VenezuelanUniversitiesSeeder`, idempotente). La oferta académica es una lista curada desde conocimiento público: el administrador puede corregirla, completarla o eliminar entradas no referenciadas desde el panel.
 
 ### 5. Levantar el entorno de desarrollo
 
