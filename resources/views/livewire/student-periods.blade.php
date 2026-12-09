@@ -75,7 +75,7 @@
                     <li wire:key="period-{{ $period->id }}" class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex flex-col">
                             <span class="text-sm font-semibold text-gray-900">{{ $period->type->getLabel() }} {{ $period->number }}</span>
-                            <span class="text-[12px] text-gray-500">{{ $period->career->title }} — {{ $period->career->university->name }}</span>
+                            <span class="text-[12px] text-gray-500">{{ $period->career->title }}@if (($this->careerUniversities[$period->career_id] ?? '') !== '') — {{ $this->careerUniversities[$period->career_id] }}@endif</span>
                             <span class="text-[12px] text-gray-400">
                                 {{ $period->starts_on->format('d/m/Y') }} — {{ $period->ends_on->format('d/m/Y') }}
                             </span>

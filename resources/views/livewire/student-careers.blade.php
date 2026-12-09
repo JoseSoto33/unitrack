@@ -10,23 +10,35 @@
 
     <div class="rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
         <h2 class="text-lg font-semibold text-gray-900">Inscribirme a una carrera</h2>
-        <form wire:submit="enroll" class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end">
-            <div class="flex flex-1 flex-col gap-1">
-                <label for="career_id" class="text-sm font-medium text-gray-700">Carrera</label>
-                <select id="career_id" wire:model="career_id" class="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30">
-                    <option value="">Selecciona una carrera</option>
-                    @foreach ($this->availableCareers as $id => $label)
-                        <option value="{{ $id }}">{{ $label }}</option>
-                    @endforeach
-                </select>
-                @error('career_id') <span class="text-[12px] text-red-600">{{ $message }}</span> @enderror
+        <form wire:submit="enroll" class="mt-4 flex flex-col gap-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div class="flex flex-col gap-1">
+                    <label for="university_id" class="text-sm font-medium text-gray-700">Universidad</label>
+                    <select id="university_id" wire:model.live="university_id" class="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30">
+                        <option value="">Selecciona una universidad</option>
+                        @foreach ($this->offerUniversities as $id => $name)
+                            <option value="{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
+                    @error('university_id') <span class="text-[12px] text-red-600">{{ $message }}</span> @enderror
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label for="career_id" class="text-sm font-medium text-gray-700">Carrera</label>
+                    <select id="career_id" wire:model="career_id" class="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30">
+                        <option value="">{{ $university_id === '' ? 'Elige primero una universidad' : 'Selecciona una carrera' }}</option>
+                        @foreach ($this->availableCareers as $id => $label)
+                            <option value="{{ $id }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('career_id') <span class="text-[12px] text-red-600">{{ $message }}</span> @enderror
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label for="started_at" class="text-sm font-medium text-gray-700">Fecha de inicio</label>
+                    <input id="started_at" type="date" wire:model="started_at" class="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30">
+                    @error('started_at') <span class="text-[12px] text-red-600">{{ $message }}</span> @enderror
+                </div>
             </div>
-            <div class="flex flex-col gap-1">
-                <label for="started_at" class="text-sm font-medium text-gray-700">Fecha de inicio</label>
-                <input id="started_at" type="date" wire:model="started_at" class="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-lime-500 focus:outline-none focus:ring-2 focus:ring-lime-500/30">
-                @error('started_at') <span class="text-[12px] text-red-600">{{ $message }}</span> @enderror
-            </div>
-            <button type="submit" class="rounded-lg bg-lime-600 px-4 py-2 text-sm font-semibold text-white hover:bg-lime-500">
+            <button type="submit" class="self-start rounded-lg bg-lime-600 px-4 py-2 text-sm font-semibold text-white hover:bg-lime-500">
                 Inscribirme
             </button>
         </form>
@@ -76,7 +88,7 @@
                     <li wire:key="enrollment-{{ $career->id }}" class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex flex-col">
                             <span class="text-sm font-semibold text-gray-900">{{ $career->title }}</span>
-                            <span class="text-[12px] text-gray-500">{{ $career->university->name }}</span>
+                            <span class="text-[12px] text-gray-500">{{ $career->universities->firstWhere('id', $career->pivot->university_id)?->name ?? '—' }}</span>
                             <span class="text-[12px] text-gray-400">
                                 {{ $career->pivot->started_at ? \Illuminate\Support\Carbon::parse($career->pivot->started_at)->format('d/m/Y') : 'Sin fecha de inicio' }}
                                 —
