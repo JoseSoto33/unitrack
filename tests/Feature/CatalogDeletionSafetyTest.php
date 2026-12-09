@@ -30,9 +30,17 @@ test('a career with enrolled students cannot be deleted', function () {
 test('a university with careers cannot be deleted', function () {
     $admin = User::factory()->admin()->create();
     $university = University::factory()->create();
-    Career::factory()->for($university)->create();
+    $university->careers()->attach(Career::factory()->create()->id);
 
     expect($admin->can('delete', $university))->toBeFalse();
+});
+
+test('a career offered by universities cannot be deleted', function () {
+    $admin = User::factory()->admin()->create();
+    $career = Career::factory()->create();
+    $career->universities()->attach(University::factory()->create()->id);
+
+    expect($admin->can('delete', $career))->toBeFalse();
 });
 
 test('a university with affiliated users cannot be deleted', function () {
@@ -85,7 +93,7 @@ test('bulk deletion keeps careers with student history', function () {
 test('bulk deletion keeps universities with careers', function () {
     $admin = User::factory()->admin()->create();
     $protected = University::factory()->create();
-    Career::factory()->for($protected)->create();
+    $protected->careers()->attach(Career::factory()->create()->id);
     $deletable = University::factory()->create();
 
     $this->actingAs($admin);

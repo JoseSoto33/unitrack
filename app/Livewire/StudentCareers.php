@@ -4,9 +4,12 @@ namespace App\Livewire;
 
 use App\Enums\CareerStatus;
 use App\Models\Career;
+use App\Models\University;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -15,6 +18,8 @@ use Livewire\Component;
 #[Layout('components.layouts.student')]
 class StudentCareers extends Component
 {
+    public string $university_id = '';
+
     public string $career_id = '';
 
     public string $started_at = '';
@@ -33,7 +38,16 @@ class StudentCareers extends Component
     #[Computed]
     public function enrollments(): Collection
     {
-        return Auth::user()->careers()->with('university')->orderBy('careers.title')->get();
+        return Auth::user()->careers()->with('universities')->orderBy('careers.title')->get();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function offerUniversities(): array
+    {
+        return University::query()->whereHas('careers')->orderBy('name')->pluck('name', 'id')->all();
     }
 
     /**
@@ -42,24 +56,47 @@ class StudentCareers extends Component
     #[Computed]
     public function availableCareers(): array
     {
-        $enrolled = Auth::user()->careers()->pluck('careers.id');
+        if ($this->university_id === '') {
+            return [];
+        }
+
+        $enrolled = Auth::user()->careers()
+            ->wherePivot('university_id', (int) $this->university_id)
+            ->pluck('careers.id');
 
         return Career::query()
+            ->whereHas('universities', fn ($query) => $query->where('universities.id', (int) $this->university_id))
             ->whereNotIn('id', $enrolled)
-            ->with('university')
             ->orderBy('title')
-            ->get()
-            ->mapWithKeys(fn (Career $career): array => [$career->id => $career->university->name.' — '.$career->title])
+            ->pluck('title', 'id')
             ->all();
+    }
+
+    public function updatedUniversityId(): void
+    {
+        $this->reset('career_id');
     }
 
     public function enroll(): void
     {
         $validated = $this->validate([
+            'university_id' => ['required', Rule::exists('universities', 'id')],
             'career_id' => [
                 'required',
                 Rule::exists('careers', 'id'),
-                Rule::unique('career_user', 'career_id')->where('user_id', Auth::id()),
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $exists = DB::table('career_university')
+                        ->where('career_id', (int) $value)
+                        ->where('university_id', (int) $this->university_id)
+                        ->exists();
+
+                    if (! $exists) {
+                        $fail('La carrera seleccionada no se imparte en la universidad elegida.');
+                    }
+                },
+                Rule::unique('career_user', 'career_id')
+                    ->where('user_id', Auth::id())
+                    ->where('university_id', (int) $this->university_id),
             ],
             'started_at' => ['nullable', 'date'],
         ]);
@@ -67,9 +104,10 @@ class StudentCareers extends Component
         Auth::user()->careers()->attach($validated['career_id'], [
             'status' => CareerStatus::InProgress->value,
             'started_at' => $validated['started_at'] ?: null,
+            'university_id' => (int) $validated['university_id'],
         ]);
 
-        $this->reset('career_id', 'started_at');
+        $this->reset('university_id', 'career_id', 'started_at');
 
         session()->flash('status', 'Inscripción registrada.');
     }

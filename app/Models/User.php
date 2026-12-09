@@ -78,7 +78,7 @@ class User extends Authenticatable implements FilamentUser
     public function careers(): BelongsToMany
     {
         return $this->belongsToMany(Career::class)
-            ->withPivot(['status', 'started_at', 'finished_at'])
+            ->withPivot(['status', 'started_at', 'finished_at', 'university_id'])
             ->withTimestamps();
     }
 

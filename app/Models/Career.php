@@ -9,28 +9,33 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
- * @property int $university_id
  * @property string $title
+ * @property string|null $area_conocimiento
+ * @property string|null $grado_academico
  * @property int $created_by
+ * @property Pivot|null $pivot
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['university_id', 'title', 'created_by'])]
+#[Fillable(['title', 'area_conocimiento', 'grado_academico', 'created_by'])]
 class Career extends Model
 {
     /** @use HasFactory<CareerFactory> */
     use HasFactory;
 
     /**
-     * @return BelongsTo<University, $this>
+     * @return BelongsToMany<University, $this>
      */
-    public function university(): BelongsTo
+    public function universities(): BelongsToMany
     {
-        return $this->belongsTo(University::class);
+        return $this->belongsToMany(University::class)
+            ->withPivot(['modality'])
+            ->withTimestamps();
     }
 
     /**
@@ -39,7 +44,7 @@ class Career extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)
-            ->withPivot(['status', 'started_at', 'finished_at'])
+            ->withPivot(['status', 'started_at', 'finished_at', 'university_id'])
             ->withTimestamps();
     }
 

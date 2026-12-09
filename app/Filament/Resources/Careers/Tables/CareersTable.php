@@ -16,16 +16,23 @@ class CareersTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['university', 'creator']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['universities', 'creator']))
             ->columns([
                 TextColumn::make('title')
                     ->label('Título')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('university.name')
-                    ->label('Universidad')
+                TextColumn::make('universities.name')
+                    ->label('Universidades')
+                    ->badge()
+                    ->searchable(),
+                TextColumn::make('area_conocimiento')
+                    ->label('Área')
                     ->searchable()
-                    ->sortable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('grado_academico')
+                    ->label('Grado')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('creator.name')
                     ->label('Creada por')
                     ->sortable(),
@@ -37,7 +44,7 @@ class CareersTable
             ->filters([
                 //
             ])
-            ->checkIfRecordIsSelectableUsing(fn (Career $record): bool => $record->periods()->doesntExist() && $record->users()->doesntExist())
+            ->checkIfRecordIsSelectableUsing(fn (Career $record): bool => $record->periods()->doesntExist() && $record->users()->doesntExist() && $record->universities()->doesntExist())
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make(),
