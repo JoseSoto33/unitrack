@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             User::factory()->admin()->create([
                 'name' => 'Admin',
                 'email' => 'admin@unitrack.test',
+                'password' => config('app.seed_admin_password'),
             ]);
         }
 

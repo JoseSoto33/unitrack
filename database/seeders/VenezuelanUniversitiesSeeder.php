@@ -6,18 +6,18 @@ use App\Models\Career;
 use App\Models\University;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class VenezuelanUniversitiesSeeder extends Seeder
 {
     /**
-     * Oferta académica curada desde conocimiento público; el administrador puede corregirla en el panel.
+     * Ubicación, web y carreras curadas para las universidades más conocidas;
+     * se combinan con la oferta académica del portal MPPEU.
      *
-     * @var list<array{name: string, acronym: string, location: string, website: string, careers: list<string>}>
+     * @var array<string, array{location: string, website: string, careers: list<string>}>
      */
-    private const UNIVERSITIES = [
-        [
-            'name' => 'Universidad Central de Venezuela',
-            'acronym' => 'UCV',
+    private const SUPPLEMENT = [
+        'UCV' => [
             'location' => 'Caracas',
             'website' => 'https://www.ucv.ve',
             'careers' => [
@@ -28,9 +28,7 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Contaduría Pública', 'Comunicación Social', 'Educación', 'Biología', 'Física', 'Química', 'Matemáticas',
             ],
         ],
-        [
-            'name' => 'Universidad Simón Bolívar',
-            'acronym' => 'USB',
+        'USB' => [
             'location' => 'Caracas',
             'website' => 'https://www.usb.ve',
             'careers' => [
@@ -39,9 +37,7 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Arquitectura', 'Urbanismo', 'Biología', 'Química', 'Física', 'Matemáticas',
             ],
         ],
-        [
-            'name' => 'Universidad Católica Andrés Bello',
-            'acronym' => 'UCAB',
+        'UCAB' => [
             'location' => 'Caracas',
             'website' => 'https://www.ucab.edu.ve',
             'careers' => [
@@ -50,9 +46,7 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Ingeniería de Telecomunicaciones', 'Arquitectura', 'Educación', 'Filosofía', 'Letras', 'Enfermería',
             ],
         ],
-        [
-            'name' => 'Universidad del Zulia',
-            'acronym' => 'LUZ',
+        'LUZ' => [
             'location' => 'Maracaibo',
             'website' => 'https://www.luz.ve',
             'careers' => [
@@ -62,9 +56,7 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Contaduría Pública', 'Economía', 'Educación', 'Arquitectura', 'Agronomía', 'Zootecnia',
             ],
         ],
-        [
-            'name' => 'Universidad de Carabobo',
-            'acronym' => 'UC',
+        'UC' => [
             'location' => 'Valencia',
             'website' => 'https://www.uc.edu.ve',
             'careers' => [
@@ -74,9 +66,7 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Economía', 'Educación',
             ],
         ],
-        [
-            'name' => 'Universidad Centroccidental Lisandro Alvarado',
-            'acronym' => 'UCLA',
+        'UCLA' => [
             'location' => 'Barquisimeto',
             'website' => 'https://www.ucla.edu.ve',
             'careers' => [
@@ -84,9 +74,7 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Administración', 'Contaduría Pública',
             ],
         ],
-        [
-            'name' => 'Universidad de Los Andes',
-            'acronym' => 'ULA',
+        'ULA' => [
             'location' => 'Mérida',
             'website' => 'https://www.ula.ve',
             'careers' => [
@@ -96,9 +84,7 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Contaduría Pública', 'Educación', 'Biología', 'Física', 'Química', 'Matemáticas',
             ],
         ],
-        [
-            'name' => 'Universidad de Oriente',
-            'acronym' => 'UDO',
+        'UDO' => [
             'location' => 'Cumaná',
             'website' => 'https://www.udo.edu.ve',
             'careers' => [
@@ -106,9 +92,7 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Biología', 'Administración', 'Contaduría Pública', 'Enfermería',
             ],
         ],
-        [
-            'name' => 'Universidad Nacional Experimental del Táchira',
-            'acronym' => 'UNET',
+        'UNET' => [
             'location' => 'San Cristóbal',
             'website' => 'https://www.unet.edu.ve',
             'careers' => [
@@ -116,9 +100,7 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Ingeniería Informática', 'Ingeniería de Telecomunicaciones',
             ],
         ],
-        [
-            'name' => 'Universidad Nacional Experimental Politécnica Antonio José de Sucre',
-            'acronym' => 'UNEXPO',
+        'UNEXPO' => [
             'location' => 'Barquisimeto',
             'website' => 'https://www.unexpo.edu.ve',
             'careers' => [
@@ -126,18 +108,14 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Ingeniería Metalúrgica',
             ],
         ],
-        [
-            'name' => 'Universidad Nacional Abierta',
-            'acronym' => 'UNA',
+        'UNA' => [
             'location' => 'Caracas',
             'website' => 'https://www.una.edu.ve',
             'careers' => [
                 'Administración', 'Contaduría Pública', 'Ingeniería de Sistemas', 'Ingeniería Industrial',
             ],
         ],
-        [
-            'name' => 'Universidad Pedagógica Experimental Libertador',
-            'acronym' => 'UPEL',
+        'UPEL' => [
             'location' => 'Caracas',
             'website' => 'https://www.upel.edu.ve',
             'careers' => [
@@ -145,9 +123,7 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Castellano y Literatura', 'Matemáticas', 'Inglés',
             ],
         ],
-        [
-            'name' => 'Universidad Metropolitana',
-            'acronym' => 'UNIMET',
+        'UNIMET' => [
             'location' => 'Caracas',
             'website' => 'https://www.unimet.edu.ve',
             'careers' => [
@@ -155,18 +131,14 @@ class VenezuelanUniversitiesSeeder extends Seeder
                 'Ingeniería de Sistemas', 'Administración', 'Contaduría Pública', 'Economía', 'Derecho', 'Psicología',
             ],
         ],
-        [
-            'name' => 'Universidad Arturo Michelena',
-            'acronym' => 'UAM',
+        'UAM' => [
             'location' => 'Valencia',
             'website' => 'https://www.uam.edu.ve',
             'careers' => [
                 'Derecho', 'Administración', 'Contaduría Pública', 'Ingeniería Industrial', 'Odontología', 'Bioanálisis',
             ],
         ],
-        [
-            'name' => 'Universidad José Antonio Páez',
-            'acronym' => 'UJAP',
+        'UJAP' => [
             'location' => 'Valencia',
             'website' => 'https://www.ujap.edu.ve',
             'careers' => [
@@ -180,23 +152,51 @@ class VenezuelanUniversitiesSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::query()->where('email', 'admin@unitrack.test')->first()
-            ?? User::factory()->admin()->create(['name' => 'Admin', 'email' => 'admin@unitrack.test']);
+        $admin = User::query()->where('role', 'admin')->first();
 
-        foreach (self::UNIVERSITIES as $data) {
+        if ($admin === null) {
+            throw new RuntimeException('No existe un usuario administrador. Ejecuta primero DatabaseSeeder (php artisan db:seed) antes de sembrar los catálogos.');
+        }
+
+        $contents = file_get_contents(__DIR__.'/data/mppeu_universities.json');
+
+        if ($contents === false) {
+            throw new RuntimeException('No se pudo leer database/seeders/data/mppeu_universities.json.');
+        }
+
+        $institutions = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
+
+        if (! is_array($institutions)) {
+            throw new RuntimeException('El archivo de datos del MPPEU no tiene el formato esperado.');
+        }
+
+        foreach ($institutions as $institution) {
+            if (! is_array($institution) || ! isset($institution['acronym'], $institution['name'])) {
+                continue;
+            }
+
+            $acronym = (string) $institution['acronym'];
+            $supplement = self::SUPPLEMENT[$acronym] ?? null;
+
             $university = University::query()->firstOrCreate(
-                ['name' => $data['name']],
+                ['name' => (string) $institution['name']],
                 [
-                    'acronym' => $data['acronym'],
-                    'location' => $data['location'],
-                    'website' => $data['website'],
+                    'acronym' => $acronym,
+                    'location' => $supplement['location'] ?? null,
+                    'website' => $supplement['website'] ?? null,
                     'created_by' => $admin->id,
                 ],
             );
 
-            foreach ($data['careers'] as $title) {
+            $careers = is_array($institution['careers'] ?? null) ? $institution['careers'] : [];
+
+            if ($supplement !== null) {
+                $careers = array_merge($careers, $supplement['careers']);
+            }
+
+            foreach (array_unique($careers) as $title) {
                 Career::query()->firstOrCreate(
-                    ['university_id' => $university->id, 'title' => $title],
+                    ['university_id' => $university->id, 'title' => (string) $title],
                     ['created_by' => $admin->id],
                 );
             }
