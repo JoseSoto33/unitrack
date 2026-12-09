@@ -46,6 +46,7 @@ class CareerPolicy
     {
         return $user->isAdmin()
             && $career->periods()->doesntExist()
-            && $career->users()->doesntExist();
+            && $career->users()->doesntExist()
+            && $career->universities()->doesntExist();
     }
 }

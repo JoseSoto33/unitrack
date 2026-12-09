@@ -86,7 +86,8 @@ La aplicación tiene dos tipos de usuario:
   - Implementado con componentes Livewire (`/register`, `/login`, `/profile`); la foto se guarda en el disco público (`avatars/`).
   - Navegación con menú lateral izquierdo (Dashboard, Carreras, Períodos, Materias, Actividades, Horarios, Calendario, Perfil).
 - **Carreras universitarias**
-  - Inscripción en una o varias carreras, de una o varias universidades.
+  - Catálogo global de carreras (título único, área de conocimiento y grado académico) compartido entre universidades: la oferta es una relación muchos a muchos (`career_university`) con modalidad por oferta (presencial, semipresencial, a distancia).
+  - Inscripción en una o varias carreras eligiendo el par «universidad — carrera»; la universidad queda registrada en la inscripción.
   - Estado por carrera: en curso, graduado, retirado o pausado.
 - **Períodos académicos**
   - Registro del período que cursa en cada carrera: año, trimestre o semestre.
@@ -105,8 +106,8 @@ La aplicación tiene dos tipos de usuario:
 ### Usuario administrador
 
 - Gestión de usuarios (recurso Filament solo-admin, con salvaguardas anti-bloqueo: no puede eliminarse ni quitarse su propio rol admin; tampoco pueden eliminarse usuarios que crearon universidades o carreras, por las claves foráneas `created_by`).
-- Gestión de universidades.
-- Gestión del catálogo de carreras universitarias.
+- Gestión de universidades (con tipo: pública autónoma, experimental, privada, politécnica, tecnológica, instituto, colegio u otro).
+- Gestión del catálogo global de carreras universitarias y de las universidades que las imparten.
 - Gestión de materias, actividades y horarios (con las restricciones de propiedad descritas en [Roles y permisos](#roles-y-permisos)).
 - Cuadro de horario semanal propio dentro de «Horarios» (matriz de días × horas en tramos de 15 minutos con rango derivado de los bloques, fondo de color cubriendo todo el bloque y actualización automática).
 - Calendario de actividades propias dentro de «Actividades» (vistas mes/semana/día, filtros por materia/tipo/estado y modal de detalle).
@@ -604,7 +605,7 @@ El *seeder* crea un usuario administrador para desarrollo:
 
 > Cambia estas credenciales antes de desplegar en cualquier entorno accesible públicamente. La contraseña del admin de desarrollo se toma de la variable `SEED_ADMIN_PASSWORD` del `.env` (por defecto `password`).
 
-El *seeder* también pobla los catálogos (`VenezuelanUniversitiesSeeder`, idempotente) con las **173 instituciones del portal oficial del MPPEU** (`portal.mppeu.gob.ve/universidades`, datos en `database/seeders/data/mppeu_universities.json`) y sus carreras de pregrado/postgrado tomadas de la «Oferta académica» de cada ficha, más un suplemento curado de ubicación/web/carreras para las 15 universidades más conocidas. **Requiere un usuario administrador existente** (lo crea `DatabaseSeeder`): el seeder de catálogos no provisiona cuentas. El administrador puede corregir, completar o eliminar entradas no referenciadas desde el panel.
+El *seeder* también pobla los catálogos (`VenezuelanUniversitiesSeeder`, idempotente) combinando dos fuentes: las **173 instituciones del portal oficial del MPPEU** (`portal.mppeu.gob.ve/universidades`, datos en `database/seeders/data/mppeu_universities.json`) con sus carreras de pregrado/postgrado tomadas de la «Oferta académica» de cada ficha, y el listado de universidades/carreras de `database/seeders/data/sql_universities.php` (tipo, ciudad sede y estado; carreras con área de conocimiento y grado académico). Las carreras se deduplican en un catálogo global y se enlazan a cada universidad vía `career_university`. **Requiere un usuario administrador existente** (lo crea `DatabaseSeeder`): el seeder de catálogos no provisiona cuentas. El administrador puede corregir, completar o eliminar entradas no referenciadas desde el panel.
 
 ### 5. Levantar el entorno de desarrollo
 

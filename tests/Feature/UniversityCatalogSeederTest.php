@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UniversityType;
 use App\Models\Career;
 use App\Models\University;
 use App\Models\User;
@@ -16,10 +17,16 @@ test('the seeder populates venezuelan universities and their careers', function 
         ->and(Career::query()->count())->toBeGreaterThan(100);
 
     $ucv = University::query()->where('acronym', 'UCV')->firstOrFail();
+    $medicina = Career::query()->where('title', 'Medicina')->firstOrFail();
 
-    $this->assertDatabaseHas(Career::class, [
+    expect($ucv->type)->toBe(UniversityType::Autonomous)
+        ->and($ucv->location)->toBe('Caracas, Distrito Capital')
+        ->and($medicina->area_conocimiento)->toBe('Ciencias de la Salud');
+
+    $this->assertDatabaseHas('career_university', [
+        'career_id' => $medicina->id,
         'university_id' => $ucv->id,
-        'title' => 'Medicina',
+        'modality' => 'presencial',
     ]);
 });
 

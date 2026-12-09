@@ -3,7 +3,9 @@
 namespace App\Livewire;
 
 use App\Enums\PeriodType;
+use App\Models\Career;
 use App\Models\Period;
+use App\Models\University;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -35,7 +37,22 @@ class StudentPeriods extends Component
     #[Computed]
     public function periods(): Collection
     {
-        return Auth::user()->periods()->with('career.university')->orderByDesc('starts_on')->get();
+        return Auth::user()->periods()->with('career')->orderByDesc('starts_on')->get();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function careerUniversities(): array
+    {
+        return Auth::user()->careers()->with('universities')->get()
+            ->mapWithKeys(function (Career $career): array {
+                $university = $career->universities->firstWhere('id', $career->pivot?->getAttribute('university_id'));
+
+                return [$career->id => $university instanceof University ? $university->name : ''];
+            })
+            ->all();
     }
 
     /**
@@ -44,10 +61,10 @@ class StudentPeriods extends Component
     #[Computed]
     public function enrolledCareers(): array
     {
-        $careers = Auth::user()->careers()->with('university')->orderBy('title')->get();
+        $careers = Auth::user()->careers()->with('universities')->orderBy('title')->get();
 
         if ($this->editingPeriodId !== null) {
-            $period = Auth::user()->periods()->with('career.university')->findOrFail($this->editingPeriodId);
+            $period = Auth::user()->periods()->with('career.universities')->findOrFail($this->editingPeriodId);
 
             if (! $careers->contains('id', $period->career_id)) {
                 $careers->push($period->career);
@@ -55,7 +72,11 @@ class StudentPeriods extends Component
         }
 
         return $careers
-            ->mapWithKeys(fn ($career): array => [$career->id => $career->university->name.' — '.$career->title])
+            ->mapWithKeys(function (Career $career): array {
+                $university = $career->universities->firstWhere('id', $career->pivot?->getAttribute('university_id'));
+
+                return [$career->id => $university !== null ? $university->name.' — '.$career->title : $career->title];
+            })
             ->all();
     }
 

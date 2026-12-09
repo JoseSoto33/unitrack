@@ -2,6 +2,7 @@
 
 use App\Livewire\StudentCareers;
 use App\Models\Career;
+use App\Models\University;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -24,10 +25,11 @@ test('the sidebar shows the student options', function () {
 test('students see only their own enrollments', function () {
     $student = User::factory()->create();
     $other = User::factory()->create();
+    $university = University::factory()->create();
     $ownCareer = Career::factory()->create(['title' => 'Carrera Propia']);
     $foreignCareer = Career::factory()->create(['title' => 'Carrera Ajena']);
-    $student->careers()->attach($ownCareer->id);
-    $other->careers()->attach($foreignCareer->id);
+    $student->careers()->attach($ownCareer->id, ['university_id' => $university->id]);
+    $other->careers()->attach($foreignCareer->id, ['university_id' => $university->id]);
 
     $this->actingAs($student);
 
@@ -38,13 +40,16 @@ test('students see only their own enrollments', function () {
         ->assertDontSee('wire:key="enrollment-'.$foreignCareer->id.'"', false);
 });
 
-test('enrolling creates the pivot with in progress status', function () {
+test('enrolling creates the pivot with university and in progress status', function () {
     $student = User::factory()->create();
+    $university = University::factory()->create();
     $career = Career::factory()->create();
+    $university->careers()->attach($career->id);
 
     $this->actingAs($student);
 
     Livewire::test(StudentCareers::class)
+        ->set('university_id', (string) $university->id)
         ->set('career_id', (string) $career->id)
         ->set('started_at', '2026-01-15')
         ->call('enroll')
@@ -53,19 +58,37 @@ test('enrolling creates the pivot with in progress status', function () {
     $this->assertDatabaseHas('career_user', [
         'user_id' => $student->id,
         'career_id' => $career->id,
+        'university_id' => $university->id,
         'status' => 'in_progress',
         'started_at' => '2026-01-15',
     ]);
 });
 
-test('a career cannot be enrolled twice by the same student', function () {
+test('a career not offered by the university is rejected', function () {
     $student = User::factory()->create();
+    $university = University::factory()->create();
     $career = Career::factory()->create();
-    $student->careers()->attach($career->id);
 
     $this->actingAs($student);
 
     Livewire::test(StudentCareers::class)
+        ->set('university_id', (string) $university->id)
+        ->set('career_id', (string) $career->id)
+        ->call('enroll')
+        ->assertHasErrors(['career_id']);
+});
+
+test('the same career cannot be enrolled twice at the same university', function () {
+    $student = User::factory()->create();
+    $university = University::factory()->create();
+    $career = Career::factory()->create();
+    $university->careers()->attach($career->id);
+    $student->careers()->attach($career->id, ['university_id' => $university->id]);
+
+    $this->actingAs($student);
+
+    Livewire::test(StudentCareers::class)
+        ->set('university_id', (string) $university->id)
         ->set('career_id', (string) $career->id)
         ->call('enroll')
         ->assertHasErrors(['career_id']);
@@ -73,8 +96,9 @@ test('a career cannot be enrolled twice by the same student', function () {
 
 test('students can update the status and dates of their enrollment', function () {
     $student = User::factory()->create();
+    $university = University::factory()->create();
     $career = Career::factory()->create();
-    $student->careers()->attach($career->id);
+    $student->careers()->attach($career->id, ['university_id' => $university->id]);
 
     $this->actingAs($student);
 

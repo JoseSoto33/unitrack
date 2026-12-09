@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Enums\CareerModality;
+use App\Enums\UniversityType;
 use App\Models\Career;
 use App\Models\University;
 use App\Models\User;
@@ -10,6 +12,29 @@ use RuntimeException;
 
 class VenezuelanUniversitiesSeeder extends Seeder
 {
+    /**
+     * @var array<string, string>
+     */
+    private const MPPEU_TYPES = [
+        'Autónoma' => 'autonomous',
+        'Experimental' => 'experimental',
+        'Privada' => 'private',
+        'Politécnica' => 'polytechnic',
+        'Tecnológica' => 'technological',
+        'Instituto Universitario' => 'institute',
+        'Colegio Universitario' => 'college',
+        'Otro' => 'other',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    private const SQL_TYPES = [
+        'Pública Autónoma' => 'autonomous',
+        'Pública Experimental' => 'experimental',
+        'Privada' => 'private',
+    ];
+
     /**
      * Ubicación, web y carreras curadas para las universidades más conocidas;
      * se combinan con la oferta académica del portal MPPEU.
@@ -170,35 +195,106 @@ class VenezuelanUniversitiesSeeder extends Seeder
             throw new RuntimeException('El archivo de datos del MPPEU no tiene el formato esperado.');
         }
 
+        $sql = require __DIR__.'/data/sql_universities.php';
+
+        $sqlByName = [];
+
+        foreach ($sql['universities'] as $university) {
+            $sqlByName[mb_strtolower(trim($university['name']))] = $university;
+        }
+
+        $universities = [];
+
         foreach ($institutions as $institution) {
-            if (! is_array($institution) || ! isset($institution['acronym'], $institution['name'])) {
+            if (! is_array($institution) || ! isset($institution['acronym'], $institution['name'], $institution['type'])) {
                 continue;
             }
 
+            $name = (string) $institution['name'];
+            $key = mb_strtolower(trim($name));
             $acronym = (string) $institution['acronym'];
             $supplement = self::SUPPLEMENT[$acronym] ?? null;
+            $overlay = $sqlByName[$key] ?? null;
 
-            $university = University::query()->firstOrCreate(
-                ['name' => (string) $institution['name']],
+            $universities[$key] = University::query()->firstOrCreate(
+                ['name' => $name],
                 [
                     'acronym' => $acronym,
-                    'location' => $supplement['location'] ?? null,
+                    'type' => $overlay !== null
+                        ? (self::SQL_TYPES[$overlay['tipo']] ?? UniversityType::Other->value)
+                        : (self::MPPEU_TYPES[(string) $institution['type']] ?? UniversityType::Other->value),
+                    'location' => $overlay !== null ? $overlay['ciudad_sede'].', '.$overlay['estado'] : ($supplement['location'] ?? null),
                     'website' => $supplement['website'] ?? null,
                     'created_by' => $admin->id,
                 ],
             );
+        }
 
-            $careers = is_array($institution['careers'] ?? null) ? $institution['careers'] : [];
+        foreach ($sql['universities'] as $university) {
+            $key = mb_strtolower(trim($university['name']));
 
-            if ($supplement !== null) {
-                $careers = array_merge($careers, $supplement['careers']);
+            if (isset($universities[$key])) {
+                continue;
             }
 
-            foreach (array_unique($careers) as $title) {
-                Career::query()->firstOrCreate(
-                    ['university_id' => $university->id, 'title' => (string) $title],
-                    ['created_by' => $admin->id],
-                );
+            $universities[$key] = University::query()->firstOrCreate(
+                ['name' => $university['name']],
+                [
+                    'acronym' => $university['acronym'],
+                    'type' => self::SQL_TYPES[$university['tipo']] ?? UniversityType::Other->value,
+                    'location' => $university['ciudad_sede'].', '.$university['estado'],
+                    'created_by' => $admin->id,
+                ],
+            );
+        }
+
+        $careers = [];
+
+        foreach ($sql['careers'] as $career) {
+            $careers[$career['nombre']] = Career::query()->firstOrCreate(
+                ['title' => $career['nombre']],
+                [
+                    'area_conocimiento' => $career['area_conocimiento'],
+                    'grado_academico' => $career['grado_academico'],
+                    'created_by' => $admin->id,
+                ],
+            );
+        }
+
+        $link = function (University $university, string $title) use (&$careers, $admin): void {
+            $career = $careers[$title] ??= Career::query()->firstOrCreate(['title' => $title], ['created_by' => $admin->id]);
+
+            $university->careers()->syncWithoutDetaching([$career->id => ['modality' => CareerModality::InPerson->value]]);
+        };
+
+        foreach ($institutions as $institution) {
+            if (! is_array($institution) || ! isset($institution['name'], $institution['acronym'])) {
+                continue;
+            }
+
+            $university = $universities[mb_strtolower(trim((string) $institution['name']))] ?? null;
+
+            if ($university === null) {
+                continue;
+            }
+
+            $titles = is_array($institution['careers'] ?? null) ? $institution['careers'] : [];
+            $titles = array_merge($titles, self::SUPPLEMENT[(string) $institution['acronym']]['careers'] ?? []);
+
+            foreach (array_unique($titles) as $title) {
+                $link($university, (string) $title);
+            }
+        }
+
+        foreach ($sql['links'] as $group) {
+            $university = University::query()->where('acronym', $group['acronym'])->first();
+
+            if ($university === null) {
+                continue;
+            }
+
+            foreach ($group['careers'] as $title) {
+                $link($university, $title);
             }
         }
     }

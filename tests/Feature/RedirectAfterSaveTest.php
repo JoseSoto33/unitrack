@@ -40,7 +40,7 @@ test('creating a career returns to the list', function () {
     $this->actingAs($admin);
 
     Livewire::test(CreateCareer::class)
-        ->fillForm(['university_id' => $university->id, 'title' => 'Ingeniería'])
+        ->fillForm(['universities' => [$university->id], 'title' => 'Ingeniería'])
         ->call('create')
         ->assertRedirect(CareerResource::getUrl('index'));
 });

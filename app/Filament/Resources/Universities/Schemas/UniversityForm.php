@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Universities\Schemas;
 
+use App\Enums\UniversityType;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
@@ -18,6 +20,11 @@ class UniversityForm
                 TextInput::make('acronym')
                     ->label('Siglas')
                     ->maxLength(255),
+                Select::make('type')
+                    ->label('Tipo')
+                    ->options(UniversityType::class)
+                    ->default(UniversityType::Other->value)
+                    ->required(),
                 TextInput::make('location')
                     ->label('Ubicación')
                     ->maxLength(255),

@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\Career;
-use App\Models\University;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -20,17 +19,9 @@ class CareerFactory extends Factory
     public function definition(): array
     {
         return [
-            'university_id' => University::factory(),
-            'title' => fake()->randomElement([
-                'Ingeniería Informática',
-                'Medicina',
-                'Derecho',
-                'Administración',
-                'Psicología',
-                'Arquitectura',
-                'Economía',
-                'Enfermería',
-            ]),
+            'title' => 'Carrera '.fake()->unique()->numberBetween(1, 1000000),
+            'area_conocimiento' => null,
+            'grado_academico' => null,
             'created_by' => User::factory(),
         ];
     }

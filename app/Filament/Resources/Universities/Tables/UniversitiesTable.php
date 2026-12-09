@@ -25,6 +25,10 @@ class UniversitiesTable
                 TextColumn::make('acronym')
                     ->label('Siglas')
                     ->searchable(),
+                TextColumn::make('type')
+                    ->label('Tipo')
+                    ->badge()
+                    ->sortable(),
                 TextColumn::make('location')
                     ->label('Ubicación')
                     ->searchable(),
@@ -48,7 +52,7 @@ class UniversitiesTable
             ->filters([
                 //
             ])
-            ->checkIfRecordIsSelectableUsing(fn (University $record): bool => $record->careers()->doesntExist() && $record->users()->doesntExist())
+            ->checkIfRecordIsSelectableUsing(fn (University $record): bool => $record->careers()->doesntExist() && $record->users()->doesntExist() && $record->students()->doesntExist())
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make(),
