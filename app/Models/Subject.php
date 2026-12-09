@@ -70,6 +70,16 @@ class Subject extends Model
                 ? SubjectStatus::Passed
                 : SubjectStatus::Failed;
         });
+
+        static::saved(function (Subject $subject): void {
+            if (! $subject->wasChanged('max_grade')) {
+                return;
+            }
+
+            $subject->activities()->get()->each(function (Activity $activity): void {
+                $activity->save();
+            });
+        });
     }
 
     /**

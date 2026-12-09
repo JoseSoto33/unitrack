@@ -11,6 +11,8 @@
 
 Plataforma web para que estudiantes universitarios gestionen su trayectoria académica: carreras, períodos, materias, evaluaciones, horarios y un calendario de actividades pendientes y entregadas.
 
+> **Versión actual: v1.0.0** (2026-12-02) — roadmap funcional completo: panel de administración + aplicación del estudiante. Consulta el [CHANGELOG](CHANGELOG.md).
+
 ---
 
 ## Tabla de contenidos

@@ -30,7 +30,7 @@
             <div class="mt-1 text-3xl font-bold text-lime-400">
                 {{ $this->profile['average'] ?? '—' }}
             </div>
-            <span class="text-[12px] text-lime-200/70">media de tus notas finales registradas</span>
+            <span class="text-[12px] text-lime-200/70">media de tus notas finales registradas (escala 0–100)</span>
         </section>
     </div>
 </x-filament-widgets::widget>

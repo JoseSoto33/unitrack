@@ -6,6 +6,7 @@ use App\Enums\SubjectModality;
 use App\Enums\SubjectStatus;
 use App\Models\Period;
 use App\Models\Subject;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -75,7 +76,23 @@ class StudentSubjects extends Component
             'professor' => ['nullable', 'string', 'max:255'],
             'credits' => ['required', 'integer', 'min:0', 'max:127'],
             'modality' => ['required', Rule::enum(SubjectModality::class)],
-            'max_grade' => ['required', 'numeric', 'min:0.01', 'max:999.99'],
+            'max_grade' => [
+                'required',
+                'numeric',
+                'min:0.01',
+                'max:999.99',
+                function (string $attribute, mixed $value, Closure $fail) use ($subject): void {
+                    if ($subject === null) {
+                        return;
+                    }
+
+                    $highest = (float) $subject->activities()->max('grade');
+
+                    if ($highest > (float) $value) {
+                        $fail('La escala máxima no puede ser menor que las notas ya registradas en las actividades ('.$highest.').');
+                    }
+                },
+            ],
             'min_passing_grade' => ['required', 'numeric', 'min:0', 'max:999.99', 'lte:max_grade'],
             'final_grade' => ['nullable', 'numeric', 'min:0', 'max:999.99', 'lte:max_grade'],
             'status' => ['required', Rule::enum(SubjectStatus::class)],

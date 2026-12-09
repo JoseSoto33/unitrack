@@ -5,6 +5,7 @@ use App\Enums\SubjectStatus;
 use App\Filament\Resources\Subjects\Pages\CreateSubject;
 use App\Filament\Resources\Subjects\Pages\EditSubject;
 use App\Filament\Resources\Subjects\Pages\ListSubjects;
+use App\Models\Activity;
 use App\Models\Period;
 use App\Models\Subject;
 use App\Models\User;
@@ -117,6 +118,20 @@ test('admins can edit their own subjects', function () {
         'id' => $subject->id,
         'name' => 'Programación Avanzada',
     ]);
+});
+
+test('lowering the scale below existing activity grades is rejected', function () {
+    $admin = User::factory()->admin()->create();
+    $period = Period::factory()->for($admin)->create();
+    $subject = Subject::factory()->for($period)->create(['max_grade' => 20]);
+    Activity::factory()->for($subject)->graded(15)->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(EditSubject::class, ['record' => $subject->id])
+        ->fillForm(['max_grade' => 10])
+        ->call('save')
+        ->assertHasFormErrors(['max_grade']);
 });
 
 test('admins cannot edit subjects of other users', function () {

@@ -40,6 +40,7 @@ class StudentDashboard extends Component
         return Activity::query()
             ->where('user_id', Auth::id())
             ->whereNull('delivered_at')
+            ->where('due_at', '>=', now())
             ->with('subject')
             ->orderBy('due_at')
             ->limit(5)

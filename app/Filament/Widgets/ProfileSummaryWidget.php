@@ -23,10 +23,11 @@ class ProfileSummaryWidget extends Widget
         $user = Filament::auth()->user();
         $userId = $user->id;
 
-        $average = Activity::query()
-            ->where('user_id', $userId)
-            ->whereNotNull('grade')
-            ->avg('grade');
+        $average = Subject::query()
+            ->whereHas('period', fn (Builder $query) => $query->where('user_id', $userId))
+            ->whereNotNull('final_grade')
+            ->get()
+            ->avg(fn (Subject $subject): float => (float) $subject->final_grade / (float) $subject->max_grade * 100);
 
         return [
             'name' => $user->name,

@@ -5,10 +5,13 @@ namespace App\Filament\Resources\Subjects\Schemas;
 use App\Enums\SubjectModality;
 use App\Enums\SubjectStatus;
 use App\Models\Period;
+use App\Models\Subject;
+use Closure;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Model;
 
 class SubjectForm
 {
@@ -54,7 +57,20 @@ class SubjectForm
                     ->required()
                     ->numeric()
                     ->minValue(0.01)
-                    ->maxValue(999.99),
+                    ->maxValue(999.99)
+                    ->rule(function (?Model $record): Closure {
+                        return function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                            if (! $record instanceof Subject) {
+                                return;
+                            }
+
+                            $highest = (float) $record->activities()->max('grade');
+
+                            if ($highest > (float) $value) {
+                                $fail('La escala máxima no puede ser menor que las notas ya registradas en las actividades ('.$highest.').');
+                            }
+                        };
+                    }),
                 TextInput::make('min_passing_grade')
                     ->label('Nota mínima aprobatoria')
                     ->required()
