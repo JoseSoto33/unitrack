@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Filament\Resources\Activities\Pages;
+
+use App\Filament\Resources\Activities\ActivityResource;
+use Filament\Actions\DeleteAction;
+use Filament\Resources\Pages\EditRecord;
+
+class EditActivity extends EditRecord
+{
+    protected static string $resource = ActivityResource::class;
+
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('index', ['view' => 'list']);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            DeleteAction::make(),
+        ];
+    }
+}
